@@ -18,5 +18,34 @@ def database(*, write: bool = False):
 
 def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with database() as conn:
-        conn.execute("PRAGMA schema_version")
+    with database(write=True) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS profile (
+                user_id TEXT PRIMARY KEY NOT NULL,
+                display_name TEXT NOT NULL,
+                home_city TEXT NOT NULL,
+                emergency_contact TEXT,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS document (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL REFERENCES profile(user_id) ON DELETE CASCADE,
+                type TEXT NOT NULL CHECK(type IN ('certificate', 'medical', 'insurance')),
+                title TEXT,
+                issued_at TEXT,
+                valid_until TEXT NOT NULL,
+                detail_json TEXT
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS document_owner ON document(user_id)")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                target TEXT NOT NULL,
+                at TEXT NOT NULL
+            )
+        """)

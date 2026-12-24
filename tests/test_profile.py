@@ -21,3 +21,12 @@ def client(db_path):
 def test_health(client, db_path):
     assert client.get("/healthz").status_code == 200
     assert db_path.is_file()
+
+
+def test_init_db(db_path):
+    db.init_db()
+    db.init_db()
+    with db.database() as conn:
+        tables = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+        assert {"profile", "document", "audit_log"} <= {row[0] for row in tables}
+        assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
