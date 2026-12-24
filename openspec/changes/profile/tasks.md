@@ -29,7 +29,7 @@
 
 - [x] 5.1 跑 `pytest -q tests/test_profile.py` 全绿；验证：输出附在 PR/提交说明
 - [x] 5.2 `openspec validate profile --strict` 通过（实施时用 `openspec instructions apply --change profile`）
-- [ ] 5.3 把本次「赛期新增」说明补到 `PREEXISTING.md` 对应的 diff 清单（不写赛前已有部分）
+- [x] 5.3 把本次「赛期新增」说明补到 `PREEXISTING.md` 对应的 diff 清单（不写赛前已有部分）
 
 ## Workflow follow-up
 
