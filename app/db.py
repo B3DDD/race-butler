@@ -33,6 +33,26 @@ def ensure_schema() -> None:
             )
         """)
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS plan_task (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                race_id TEXT NOT NULL,
+                race_name TEXT,
+                kind TEXT NOT NULL CHECK(kind IN (
+                    'entry_open', 'entry_close', 'draw', 'pickup', 'race_day', 'week_before'
+                )),
+                title TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'done')),
+                completed_at TEXT,
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                UNIQUE(user_id, race_id, kind),
+                FOREIGN KEY (user_id, race_id) REFERENCES season_race(user_id, race_id)
+                    ON DELETE CASCADE
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS task_due ON plan_task(user_id, due_date, id)")
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS profile (
                 user_id TEXT PRIMARY KEY NOT NULL,
                 display_name TEXT NOT NULL,
