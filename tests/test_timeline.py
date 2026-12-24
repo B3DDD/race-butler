@@ -274,3 +274,18 @@ async def test_reimport_pre_timeline_season(bff):
     result = (await add(bff, NINGBO)).json()
     assert result["existing"] == [NINGBO] and result["added"] == []
     assert len(await tasks(bff)) == 3
+
+
+async def test_nine_races_include_later_race_entry_and_same_day_tasks(bff):
+    ids = [key for key in race_api.RACES if key.startswith("run-2027-")]
+    (await add(bff, *ids)).raise_for_status()
+    assert len(await tasks(bff)) == 37
+    visible = await tasks(bff, TODAY, today="2027-03-06")
+    assert [(t["race_id"], t["kind"], t["days_left"]) for t in visible] == [
+        (SUZHOU, "week_before", 0),
+        ("run-2027-wuxi", "week_before", 1),
+        ("run-2027-shanghai", "entry_open", 4),
+        (SUZHOU, "pickup", 6),
+        (SUZHOU, "race_day", 7),
+        ("run-2027-nanjing", "week_before", 7),
+    ]
