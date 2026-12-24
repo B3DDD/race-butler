@@ -12,8 +12,8 @@
 | `方向二-推理优化-计划.md` | 方向二：Dockerfile + 固定 Qwen4-35B Q4 + 实验计划 | 最新（用户已决定做） |
 | `P-1-跑赛管家/` | P-1 原文：brief、场景、竞品、功能架构、价值 35 回答 | 2026-12-23 |
 | `云端架构-50人赛事助手.md` | 50 人云端部署 / 安全 / 限流（生产形态） | 2026-12-23；赛期用单机 BFF 简化 |
-| `参赛思路-5APP-Harness-Agent.md` | v2 的 5 APP 叙事（旧任务表；已被 v3 的 P0 改版部分取代） | 顶部有补注 |
-| `diagrams/competition-idea-architecture.{png,svg,html}` | v2 参赛思路图（旧的 5 个出行 persona —— **P0 改版后的文字以 v3 / PROPOSAL 为准**） | 2026-12-23 |
+| `参赛思路-5APP-Harness-Agent.md` | v2 的 5 APP 叙事（旧任务表；已被 v3 的 P0 改版取代） | 顶部有补注 |
+| `diagrams/competition-idea-architecture.{png,svg,html}` | 参赛思路图 — **2026-12-24 已按 P0 改版**（5 个赛季多赛跑者：赛历时间线 / 公告变更 / 资格核查 / 中签彩蛋 / 装包） | 最新 |
 | `diagrams/cloud-architecture-50users.*` | 50 人云端架构图 | 2026-12-23 |
 | `diagrams/five-layers-scoring.*` | 五层定位与评分 | 2026-12-18 |
 | `AMD-W7900D-调优手册.md` · `调优-PLAYBOOK.md` | 调优知识（方向二/线上参考） | 2026-12-22 |
@@ -38,6 +38,6 @@
 
 ## 已知不一致（先记着，别用来写提交文档）
 
-1. v2 图 / v2 文档的 5 个 persona 是「预算党 / 时间党 / 酒店党 / 家庭党 / 改盯梢」；**P0 决策后改成**：赛历+时间线 / 公告变更 / 资格核查 / 中签 24h（P1 彩蛋）/ 装包清单（见 `PROPOSAL.md`）。
+1. `参赛思路-5APP-Harness-Agent.md` 正文还是 v2 的 5 个出行 persona；**图已在 12-24 按 P0 改版**（赛历+时间线 / 公告变更 / 资格核查 / 中签 24h 彩蛋 / 装包清单，见 `PROPOSAL.md`），以 v3 / PROPOSAL 为准。
 2. 旧 `README` 里「1000 用户设计容量」「492 场 vs 430 场」等是旧选题口径；本作品按 P-1 的赛季多赛 ICP 讲，不再拿 1000 用户当主叙事。
 3. `deploy/start.sh`、`app/review.py` 还是旧流程 —— 一键脚本必须重写。
