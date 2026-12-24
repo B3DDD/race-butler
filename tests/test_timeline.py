@@ -247,3 +247,30 @@ async def test_window_validation(client, invalid):
     assert result.status_code == 400
     error = result.json()["error"]
     assert error["code"] == "validation_error" and "window" in error["fields"]
+
+
+async def test_retry_and_reschedule_preserve_progress(bff, monkeypatch):
+    (await add(bff, SUZHOU, SUZHOU)).raise_for_status()
+    before = await tasks(bff, today="2027-02-15")
+    assert len(before) == 6
+    draw = next(t for t in before if t["kind"] == "draw")
+    done = (await bff.post(f"/api/tasks/{draw['id']}/complete", headers=ZHOU)).json()
+    (await add(bff, SUZHOU)).raise_for_status()
+    assert await tasks(bff, today="2027-02-15") == [
+        {**t, **done} if t["kind"] == "draw" else t for t in before
+    ]
+    monkeypatch.setitem(race_api.RACES[SUZHOU], "draw_date", "2027-02-20")
+    (await add(bff, SUZHOU)).raise_for_status()
+    after = await tasks(bff, today="2027-02-15")
+    assert len(after) == 6
+    assert next(t for t in after if t["kind"] == "draw") == {
+        **draw, **done, "due_date": "2027-02-20", "days_left": 5
+    }
+
+
+async def test_reimport_pre_timeline_season(bff):
+    with db.database(write=True) as conn:
+        conn.execute("INSERT INTO season_race VALUES ('u01', ?, '2026-12-24')", (NINGBO,))
+    result = (await add(bff, NINGBO)).json()
+    assert result["existing"] == [NINGBO] and result["added"] == []
+    assert len(await tasks(bff)) == 3
