@@ -1,5 +1,7 @@
+import asyncio
 import hashlib
 import json
+import sqlite3
 from contextlib import aclosing
 
 import httpx
@@ -14,6 +16,11 @@ from scripts.gen_mock_seed import generate
 pytestmark = pytest.mark.anyio
 ZHOU = {"X-Demo-User": "u01"}
 LING = {"X-Demo-User": "u02"}
+SEASON = [
+    "run-2027-ningbo", "run-2027-xiamen", "run-2027-suzhou",
+    "run-2027-wuxi", "run-2027-nanjing", "run-2027-hangzhou",
+    "run-2027-shanghai", "run-2027-qingdao", "run-2027-chengdu",
+]
 
 
 def test_season_schema(db_path):
@@ -131,3 +138,70 @@ async def test_invalid_month(bff, month):
     result = await bff.get("/api/races", params={"month": month}, headers=ZHOU)
     assert result.status_code == 400
     assert "month" in result.json()["error"]["fields"]
+
+
+async def add(client, ids, headers=ZHOU):
+    return await client.post("/api/season/races", headers=headers, json={"race_ids": ids})
+
+
+def stored_rows():
+    with db.database() as conn:
+        rows = conn.execute("SELECT * FROM season_race ORDER BY user_id, race_id")
+        return [tuple(row) for row in rows]
+
+
+async def test_import_nine_and_retry(bff):
+    first = await add(bff, SEASON)
+    assert first.status_code == 200
+    assert first.json()["added"] == SEASON and first.json()["existing"] == []
+    original = stored_rows()
+    assert len(original) == 9 and all(row[2] for row in original)
+    repeat = (await add(bff, SEASON)).json()
+    assert repeat["added"] == [] and repeat["existing"] == SEASON
+    assert stored_rows() == original
+
+
+async def test_missing_rejects_whole_batch(bff):
+    (await add(bff, SEASON[:1])).raise_for_status()
+    original = stored_rows()
+    response = await add(bff, [*SEASON[:3], "not-a-race", "absent", "not-a-race"])
+    assert response.status_code == 400
+    assert response.json()["error"]["missing"] == ["not-a-race", "absent"]
+    assert stored_rows() == original
+
+
+@pytest.mark.parametrize("ids", [[], SEASON * 2 + SEASON[:3], [""], ["  "], [1], "x", None])
+async def test_invalid_batch(bff, ids):
+    response = await add(bff, ids)
+    assert response.status_code == 400
+    assert "race_ids" in response.json()["error"]["fields"]
+    assert stored_rows() == []
+
+
+async def test_batch_limit_and_duplicates(bff, monkeypatch):
+    source = race_api.RACES[SEASON[0]]
+    cards = {str(i): dict(source, id=str(i), race_id=str(i)) for i in range(20)}
+    monkeypatch.setattr(race_api, "RACES", cards)
+    assert (await add(bff, ["0", "0"])).json()["added"] == ["0"]
+    result = (await add(bff, list(cards))).json()
+    assert result["existing"] == ["0"] and result["added"] == list(cards)[1:]
+    assert len(stored_rows()) == 20
+
+
+async def test_concurrent_import(bff):
+    results = await asyncio.gather(add(bff, SEASON), add(bff, SEASON))
+    assert sorted(len(r.json()["added"]) for r in results) == [0, 9]
+    assert sorted(len(r.json()["existing"]) for r in results) == [0, 9]
+    assert len(stored_rows()) == 9
+
+
+async def test_database_failure_rolls_back_batch(bff):
+    with db.database(write=True) as conn:
+        conn.execute("""
+            CREATE TRIGGER fail_second BEFORE INSERT ON season_race
+            WHEN NEW.race_id = 'run-2027-xiamen'
+            BEGIN SELECT RAISE(ABORT, '模拟第二条写入失败'); END
+        """)
+    with pytest.raises(sqlite3.IntegrityError):
+        await add(bff, SEASON)
+    assert stored_rows() == []

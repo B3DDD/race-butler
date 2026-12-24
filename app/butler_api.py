@@ -5,10 +5,10 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.db import init_db
+from app.errors import error_response
 from app.profile import router as profile_router
 from app.race_client import RaceAPIUnavailable
 from app.season import router as season_router
@@ -25,13 +25,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(profile_router)
 app.include_router(season_router)
-
-
-def error_response(status: int, code: str, message: str, fields: dict | None = None):
-    return JSONResponse(
-        {"error": {"code": code, "message": message, "fields": fields or {}, "missing": []}},
-        status_code=status,
-    )
 
 
 @app.middleware("http")
