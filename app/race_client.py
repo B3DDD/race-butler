@@ -16,7 +16,7 @@ class RaceAPIUnavailable(Exception):
 
 
 class Evidence(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
     source: str = Field(min_length=1)
     as_of: str = Field(min_length=1)
     simulated: StrictBool
@@ -24,13 +24,13 @@ class Evidence(BaseModel):
 
 class RaceCard(BaseModel):
     # 保留公告、资格等后续变更使用的可选字段。
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", allow_inf_nan=False)
     race_id: str = Field(min_length=1)
     name: str | None = None
     race_date: CalendarDate | None = None
     city: str | None = None
     province: str | None = None
-    distance: str | float | None = None
+    distance: str | int | float | None = None
     grade: str | None = None
     entry_open: CalendarDate | None = None
     entry_close: CalendarDate | None = None
@@ -55,7 +55,10 @@ async def _get(client: httpx.AsyncClient, path: str):
         if response.status_code == 404 and path != "/races":
             return None
         response.raise_for_status()
-        return response.json()["data"]
+        data = response.json()["data"]
+        if data is None:
+            raise RaceAPIUnavailable
+        return data
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         raise RaceAPIUnavailable from exc
 

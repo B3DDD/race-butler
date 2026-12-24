@@ -271,3 +271,73 @@ async def test_iso_week_year_and_date_changes(bff, monkeypatch):
     assert (await read_season(bff))["conflicts"] == [
         {"week": "2027-W01", "race_ids": [SEASON[2], SEASON[1]]}
     ]
+
+
+ENDPOINTS = [
+    ("GET", "/api/races"), ("GET", f"/api/races/{SEASON[0]}"),
+    ("POST", "/api/season/races"), ("GET", "/api/season"),
+]
+
+
+@pytest.mark.parametrize(("method", "path"), ENDPOINTS)
+async def test_identity_before_upstream(client, monkeypatch, method, path):
+    def no_request():
+        pytest.fail("身份校验失败时不应请求赛事服务")
+
+    monkeypatch.setitem(app.dependency_overrides, race_http, no_request)
+    response = await client.request(method, path)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthorized"
+
+
+async def test_unknown_race(bff):
+    response = await bff.get("/api/races/not-a-race", headers=ZHOU)
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
+@pytest.mark.parametrize(("method", "path"), ENDPOINTS)
+async def test_upstream_timeout(client, monkeypatch, method, path):
+    def timeout(request):
+        raise httpx.ReadTimeout("内部连接超时", request=request)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(timeout), base_url="http://stub") as http:
+        monkeypatch.setitem(app.dependency_overrides, race_http, lambda: http)
+        body = {"race_ids": SEASON} if method == "POST" else None
+        response = await client.request(method, path, headers=ZHOU, json=body)
+    assert response.status_code == 503
+    assert "race-api" in response.json()["error"]["message"]
+    assert "内部连接" not in response.text
+    assert response.headers["X-Request-ID"]
+    assert stored_rows() == []
+
+
+@pytest.mark.parametrize("reply", [
+    httpx.Response(500), httpx.Response(200, content=b"?"),
+    httpx.Response(200, json={"data": None}),
+    httpx.Response(200, json={"data": [{"race_id": "no-evidence"}]}),
+])
+async def test_invalid_upstream_does_not_look_like_missing(client, monkeypatch, reply):
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda request: reply), base_url="http://stub"
+    ) as http:
+        monkeypatch.setitem(app.dependency_overrides, race_http, lambda: http)
+        response = await add(client, SEASON)
+    assert response.status_code == 503
+    assert response.json()["error"]["missing"] == []
+    assert stored_rows() == []
+
+
+async def test_incomplete_catalog_does_not_drop_saved_races(bff, monkeypatch):
+    (await add(bff, SEASON[:2])).raise_for_status()
+    original = stored_rows()
+    monkeypatch.delitem(race_api.RACES, SEASON[0])
+    assert (await bff.get("/api/season", headers=ZHOU)).status_code == 503
+    assert (await add(bff, SEASON[2:])).status_code == 503
+    assert stored_rows() == original
+
+
+async def test_only_local_race_api(client, monkeypatch):
+    monkeypatch.setenv("RACE_API_URL", "https://example.invalid")
+    response = await client.get("/api/races", headers=ZHOU)
+    assert response.status_code == 503
