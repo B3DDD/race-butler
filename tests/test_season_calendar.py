@@ -1,10 +1,14 @@
+import hashlib
+import json
 from contextlib import aclosing
 
 import httpx
 import pytest
 
 from app import db
-from app.race_client import fetch_race, race_http
+from app.race_client import fetch_catalog, fetch_race, race_http
+from mocks import race_api
+from scripts.gen_mock_seed import generate
 
 pytestmark = pytest.mark.anyio
 
@@ -47,3 +51,33 @@ async def test_client_configuration(monkeypatch, url):
         assert max(http.timeout.as_dict().values()) <= 5
         assert not http.trust_env and not http.follow_redirects
     assert http.is_closed
+
+
+def test_reproducible_seed(tmp_path):
+    generate(tmp_path)
+    for filename in ("manifest.json", "races.json"):
+        assert (tmp_path / filename).read_bytes() == (race_api.SEED_DIR / filename).read_bytes()
+    manifest = json.loads((tmp_path / "manifest.json").read_bytes())
+    data = (tmp_path / "races.json").read_bytes()
+    assert manifest["sha256"]["races.json"] == hashlib.sha256(data).hexdigest()
+    assert len(race_api.RACES) == len(json.loads(data))
+
+
+@pytest.fixture
+async def upstream():
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=race_api.app), base_url="http://127.0.0.1:8101"
+    ) as http:
+        yield http
+
+
+async def test_mock_snapshot(upstream):
+    assert (await upstream.get("/health")).status_code == 200
+    snapshot = (await upstream.get("/races")).json()
+    assert snapshot["request_id"] and snapshot["meta"]["service"] == "race-api"
+    assert snapshot["evidence"] == [row["evidence"] for row in snapshot["data"]]
+    catalog = await fetch_catalog(upstream)
+    assert len(catalog) >= 9
+    for race_id, card in catalog.items():
+        assert card.evidence.simulated is True
+        assert await fetch_race(upstream, race_id) == card
