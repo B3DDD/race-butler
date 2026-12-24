@@ -2,8 +2,9 @@
 
 import sqlite3
 from datetime import date, timedelta
+from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Path, Query
 
 from app.dates import Today
 from app.db import database
@@ -11,6 +12,7 @@ from app.profile import UserId
 from app.race_client import RaceCard
 
 router = APIRouter(prefix="/api")
+TaskId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 def generate_tasks(user_id: str, race: RaceCard) -> list[dict]:
@@ -77,3 +79,33 @@ def timeline(user_id: UserId, today: Today, race_id: str | None = None):
 @router.get("/timeline/today")
 def today_tasks(user_id: UserId, today: Today, window: int = Query(7, ge=1, le=30)):
     return _read_tasks(user_id, today, window=window)
+
+
+def _set_done(user_id: str, task_id: int, done: bool) -> dict:
+    with database(write=True) as conn:
+        # 重试完成请求时保留第一次的时间。演示日期不影响真实操作时间。
+        conn.execute(
+            """UPDATE plan_task SET status = ?,
+                   completed_at = CASE WHEN ? THEN
+                       COALESCE(completed_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+                       ELSE NULL END
+               WHERE id = ? AND user_id = ?""",
+            ("done" if done else "pending", done, task_id, user_id),
+        )
+        row = conn.execute(
+            "SELECT id, status, completed_at FROM plan_task WHERE id = ? AND user_id = ?",
+            (task_id, user_id),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "任务不存在")
+        return dict(row)
+
+
+@router.post("/tasks/{id}/complete")
+def complete(id: TaskId, user_id: UserId):
+    return _set_done(user_id, id, True)
+
+
+@router.post("/tasks/{id}/uncomplete")
+def uncomplete(id: TaskId, user_id: UserId):
+    return _set_done(user_id, id, False)

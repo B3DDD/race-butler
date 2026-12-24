@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 import pytest
 
@@ -151,3 +152,23 @@ async def test_full_timeline_sort_and_filter(bff):
     assert filtered == [task for task in result if task["race_id"] == NINGBO]
     assert [task["days_left"] for task in filtered] == [-60, -7, 0]
     assert await tasks(bff, race_id="not-in-season") == []
+
+
+async def test_complete_and_uncomplete_persist(bff):
+    (await add(bff, NINGBO)).raise_for_status()
+    today = "2027-01-17"
+    task, = await tasks(bff, TODAY, today=today)
+    url = f"/api/tasks/{task['id']}"
+    response = await bff.post(url + "/complete", headers=ZHOU)
+    assert response.status_code == 200
+    done = response.json()
+    assert done["id"] == task["id"] and done["status"] == "done"
+    assert datetime.fromisoformat(done["completed_at"].replace("Z", "+00:00")).tzinfo
+    db.init_db()
+    assert await tasks(bff, TODAY, today=today) == []
+    assert (await tasks(bff, today=today))[-1] == {**task, **done}
+    assert (await bff.post(url + "/complete", headers=ZHOU)).json() == done
+    pending = {"id": task["id"], "status": "pending", "completed_at": None}
+    assert (await bff.post(url + "/uncomplete", headers=ZHOU)).json() == pending
+    db.init_db()
+    assert await tasks(bff, TODAY, today=today) == [task]
