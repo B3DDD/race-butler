@@ -83,6 +83,14 @@ def get_profile(user_id: UserId, today: Today):
         return profile_snapshot(conn, user_id, today)
 
 
+@router.get("/profile/export")
+def export_profile(user_id: UserId, today: Today):
+    # 只返回当前读事务中的快照，不生成可复用的下载链接或磁盘副本。
+    with database() as conn:
+        snapshot = profile_snapshot(conn, user_id, today)
+        return {**snapshot, "exported_at": datetime.now(timezone.utc).isoformat()}
+
+
 @router.put("/profile")
 def put_profile(user_id: UserId, body: ProfileInput, today: Today):
     with database(write=True) as conn:

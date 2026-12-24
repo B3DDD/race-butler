@@ -20,7 +20,7 @@
 
 ## 4. 导出、删除、审计
 
-- [ ] 4.1 实现 `GET /api/profile/export`；验证：响应含 profile、documents、exported_at 三个键
+- [x] 4.1 实现 `GET /api/profile/export`；验证：响应含 profile、documents、exported_at 三个键
 - [ ] 4.2 实现 `DELETE /api/profile` 级联清 documents；验证：删除后 GET 404，documents 为空
 - [ ] 4.3 每次写/删写 `audit_log`；验证：删除 document 后 SQL 可查到 action="document.delete"
 - [ ] 4.4 更新 `docs/API-contract.md` 中与档案相关的接口与示例；验证：文档里的每个 endpoint 都有对应测试

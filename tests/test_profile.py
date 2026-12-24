@@ -132,6 +132,7 @@ def test_document_validation(runner, body, field):
 
 @pytest.mark.parametrize(("method", "path"), [
     ("GET", "/api/profile"), ("PUT", "/api/profile"),
+    ("GET", "/api/profile/export"),
     ("GET", "/api/documents"), ("POST", "/api/documents"),
     ("GET", "/api/documents/1"), ("DELETE", "/api/documents/1"),
 ])
@@ -223,3 +224,20 @@ def test_invalid_today(runner, today):
     assert response.status_code == 400
     assert "today" in response.json()["error"]["fields"]
     assert runner.get("/api/documents", headers=ZHOU).json() == []
+
+
+def test_export_profile(runner):
+    assert runner.get("/api/profile/export", headers=LING).status_code == 404
+    runner.put("/api/profile", headers=LING, json=PROFILE).raise_for_status()
+    runner.post("/api/documents", headers=LING, json=MEDICAL).raise_for_status()
+    runner.post("/api/documents", headers=ZHOU, json=MEDICAL).raise_for_status()
+    params = {"today": "2027-06-02"}
+    live = runner.get("/api/profile", params=params, headers=ZHOU).json()
+    response = runner.get("/api/profile/export", params=params, headers=ZHOU)
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    snapshot = response.json()
+    assert datetime.fromisoformat(snapshot.pop("exported_at")).tzinfo is not None
+    assert snapshot == live
+    doc, = snapshot["documents"]
+    assert doc["user_id"] == "u01" and doc["days_left"] == -1
