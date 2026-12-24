@@ -13,6 +13,7 @@ from app.profile import router as profile_router
 from app.race_client import RaceAPIUnavailable
 from app.season import router as season_router
 from app.seed import DEMO_USERS
+from app.timeline import router as timeline_router
 
 
 @asynccontextmanager
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(profile_router)
 app.include_router(season_router)
+app.include_router(timeline_router)
 
 
 @app.middleware("http")

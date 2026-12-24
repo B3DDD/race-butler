@@ -3,6 +3,8 @@ import pytest
 
 from app import db
 from app.butler_api import app
+from app.race_client import race_http
+from mocks import race_api
 
 
 @pytest.fixture
@@ -23,3 +25,17 @@ async def client(db_path):
         transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:8000", trust_env=False
     ) as http:
         yield http
+
+
+@pytest.fixture
+async def upstream():
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=race_api.app), base_url="http://127.0.0.1:8101"
+    ) as http:
+        yield http
+
+
+@pytest.fixture
+async def bff(client, upstream, monkeypatch):
+    monkeypatch.setitem(app.dependency_overrides, race_http, lambda: upstream)
+    return client

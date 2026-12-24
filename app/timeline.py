@@ -3,7 +3,14 @@
 import sqlite3
 from datetime import date, timedelta
 
+from fastapi import APIRouter
+
+from app.dates import Today
+from app.db import database
+from app.profile import UserId
 from app.race_client import RaceCard
+
+router = APIRouter(prefix="/api")
 
 
 def generate_tasks(user_id: str, race: RaceCard) -> list[dict]:
@@ -38,3 +45,18 @@ def upsert_tasks(conn: sqlite3.Connection, tasks: list[dict]) -> None:
                due_date = excluded.due_date""",
         tasks,
     )
+
+
+@router.get("/timeline")
+def timeline(user_id: UserId, today: Today):
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT id, race_id, race_name, kind, title, due_date, status, completed_at
+               FROM plan_task WHERE user_id = ? ORDER BY due_date, id""",
+            (user_id,),
+        )
+        tasks = [
+            {**row, "days_left": (date.fromisoformat(row["due_date"]) - today).days}
+            for row in rows
+        ]
+    return {"tasks": tasks}

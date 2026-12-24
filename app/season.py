@@ -12,6 +12,7 @@ from app.db import database
 from app.errors import error_response
 from app.profile import UserId
 from app.race_client import RaceAPIUnavailable, RaceCard, fetch_catalog, fetch_race, race_http
+from app.timeline import generate_tasks, upsert_tasks
 
 router = APIRouter(prefix="/api")
 RaceHTTP = Annotated[httpx.AsyncClient, Depends(race_http)]
@@ -90,6 +91,9 @@ def _add_races(user_id: str, ids: list[str], catalog: dict[str, RaceCard]) -> di
                VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))""",
             [(user_id, race_id) for race_id in added],
         )
+        # 与赛季关系一同提交。重复导入也能为升级前的赛季补齐任务。
+        for race_id in ids:
+            upsert_tasks(conn, generate_tasks(user_id, catalog[race_id]))
         return {"added": added, "existing": existing, "conflicts": week_conflicts(cards)}
 
 

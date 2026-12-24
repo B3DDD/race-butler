@@ -73,14 +73,6 @@ def test_reproducible_seed(tmp_path):
     assert len(race_api.RACES) == len(json.loads(data))
 
 
-@pytest.fixture
-async def upstream():
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=race_api.app), base_url="http://127.0.0.1:8101"
-    ) as http:
-        yield http
-
-
 async def test_mock_snapshot(upstream):
     assert (await upstream.get("/health")).status_code == 200
     snapshot = (await upstream.get("/races")).json()
@@ -91,12 +83,6 @@ async def test_mock_snapshot(upstream):
     for race_id, card in catalog.items():
         assert card.evidence.simulated is True
         assert await fetch_race(upstream, race_id) == card
-
-
-@pytest.fixture
-async def bff(client, upstream, monkeypatch):
-    monkeypatch.setitem(app.dependency_overrides, race_http, lambda: upstream)
-    return client
 
 
 async def test_race_detail(bff):

@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 
 from app import db
@@ -8,6 +10,8 @@ from mocks import race_api
 pytestmark = pytest.mark.anyio
 SUZHOU = "run-2027-suzhou"
 NINGBO = "run-2027-ningbo"
+ZHOU = {"X-Demo-User": "u01"}
+LING = {"X-Demo-User": "u02"}
 
 
 @pytest.fixture
@@ -75,3 +79,44 @@ def test_week_before_across_year():
     card = RaceCard.model_validate(dict(race_api.RACES[NINGBO], race_date="2027-01-03"))
     tasks = {t["kind"]: t["due_date"] for t in generate_tasks("u01", card)}
     assert tasks["week_before"] == "2026-12-27"
+
+
+async def add(client, *ids, headers=ZHOU):
+    return await client.post("/api/season/races", headers=headers, json={"race_ids": ids})
+
+
+async def tasks(client, path="/api/timeline", headers=ZHOU, **params):
+    response = await client.get(path, headers=headers, params=params)
+    response.raise_for_status()
+    return response.json()["tasks"]
+
+
+async def test_import_populates_timeline(bff):
+    assert await tasks(bff) == []
+    (await add(bff, SUZHOU)).raise_for_status()
+    result = await tasks(bff)
+    assert len(result) == 6
+    assert [t["kind"] for t in result] == [
+        "entry_open", "entry_close", "draw", "week_before", "pickup", "race_day"
+    ]
+    for task in result:
+        assert set(task) == {
+            "id", "race_id", "race_name", "kind", "title", "due_date", "status",
+            "completed_at", "days_left",
+        }
+        assert task["race_name"] == race_api.RACES[SUZHOU]["name"]
+        assert task["status"] == "pending" and task["completed_at"] is None
+
+
+async def test_failed_import_leaves_no_tasks(bff):
+    assert (await add(bff, SUZHOU, "not-a-race")).status_code == 400
+    assert not await tasks(bff)
+    with db.database(write=True) as conn:
+        conn.execute("""
+            CREATE TRIGGER fail_draw BEFORE INSERT ON plan_task WHEN NEW.kind = 'draw'
+            BEGIN SELECT RAISE(ABORT, '模拟任务写入失败'); END
+        """)
+    with pytest.raises(sqlite3.IntegrityError):
+        await add(bff, NINGBO, SUZHOU)
+    assert await tasks(bff) == []
+    assert (await bff.get("/api/season", headers=ZHOU)).json()["races"] == []
