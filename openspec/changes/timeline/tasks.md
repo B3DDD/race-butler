@@ -20,6 +20,8 @@
 
 ## 4. 文档与验证
 
-- [ ] 4.1 更新 `docs/API-contract.md`（timeline / complete）；验证：路径对照
+- [x] 4.1 更新 `docs/API-contract.md`（timeline / complete）；验证：路径对照
 - [ ] 4.2 `pytest -q tests/test_timeline.py` 全绿；把命令输出记入提交说明
 - [ ] 4.3 `openspec validate timeline --strict`；完成后 `openspec archive timeline --yes`
+
+4.1 已按冻结契约第 3 节核对四个接口。调用示例和测试对照记录在本变更 `design.md` 中，契约文件未修改。
