@@ -1,13 +1,13 @@
 """个人参赛档案与文档摘要。"""
 
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Path, Response
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, field_validator
 
-from app.dates import CalendarDate
+from app.dates import CalendarDate, Today, expiry_status
 from app.db import database
 
 router = APIRouter(prefix="/api")
@@ -42,43 +42,49 @@ class DocumentInput(BaseModel):
         return value
 
 
-def document_summary(row) -> dict:
+def document_summary(row, today: date) -> dict:
     result = dict(row)
     raw = result.pop("detail_json")
     result["detail"] = json.loads(raw) if raw is not None else None
+    days = (date.fromisoformat(row["valid_until"]) - today).days
+    result["days_left"] = days
+    result["expiry_status"] = expiry_status(days)
     result["simulated"] = True
     return result
 
 
-def documents_for(conn, user_id: str) -> list[dict]:
+def documents_for(conn, user_id: str, today: date) -> list[dict]:
     rows = conn.execute("SELECT * FROM document WHERE user_id = ? ORDER BY id", (user_id,))
-    return [document_summary(row) for row in rows]
+    return [document_summary(row, today) for row in rows]
 
 
-def find_document(conn, user_id: str, document_id: int) -> dict:
+def find_document(conn, user_id: str, document_id: int, today: date) -> dict:
     row = conn.execute(
         "SELECT * FROM document WHERE id = ? AND user_id = ?", (document_id, user_id)
     ).fetchone()
     if row is None:
         raise HTTPException(404, "文档不存在")
-    return document_summary(row)
+    return document_summary(row, today)
 
 
-def profile_snapshot(conn, user_id: str) -> dict:
+def profile_snapshot(conn, user_id: str, today: date) -> dict:
     row = conn.execute("SELECT * FROM profile WHERE user_id = ?", (user_id,)).fetchone()
     if row is None:
         raise HTTPException(404, "档案不存在")
-    return {"profile": {**row, "simulated": True}, "documents": documents_for(conn, user_id)}
+    return {
+        "profile": {**row, "simulated": True},
+        "documents": documents_for(conn, user_id, today),
+    }
 
 
 @router.get("/profile")
-def get_profile(user_id: UserId):
+def get_profile(user_id: UserId, today: Today):
     with database() as conn:
-        return profile_snapshot(conn, user_id)
+        return profile_snapshot(conn, user_id, today)
 
 
 @router.put("/profile")
-def put_profile(user_id: UserId, body: ProfileInput):
+def put_profile(user_id: UserId, body: ProfileInput, today: Today):
     with database(write=True) as conn:
         conn.execute(
             """INSERT INTO profile(user_id, display_name, home_city, emergency_contact, updated_at)
@@ -91,17 +97,17 @@ def put_profile(user_id: UserId, body: ProfileInput):
             (user_id, body.display_name, body.home_city, body.emergency_contact,
              datetime.now(timezone.utc).isoformat()),
         )
-        return profile_snapshot(conn, user_id)
+        return profile_snapshot(conn, user_id, today)
 
 
 @router.get("/documents")
-def list_documents(user_id: UserId):
+def list_documents(user_id: UserId, today: Today):
     with database() as conn:
-        return documents_for(conn, user_id)
+        return documents_for(conn, user_id, today)
 
 
 @router.post("/documents", status_code=201)
-def create_document(user_id: UserId, body: DocumentInput):
+def create_document(user_id: UserId, body: DocumentInput, today: Today):
     detail = json.dumps(body.detail, ensure_ascii=False) if body.detail is not None else None
     with database(write=True) as conn:
         if not conn.execute("SELECT 1 FROM profile WHERE user_id = ?", (user_id,)).fetchone():
@@ -112,13 +118,13 @@ def create_document(user_id: UserId, body: DocumentInput):
             (user_id, body.type, body.title, body.issued_at.isoformat() if body.issued_at else None,
              body.valid_until.isoformat(), detail),
         )
-        return find_document(conn, user_id, cursor.lastrowid)
+        return find_document(conn, user_id, cursor.lastrowid, today)
 
 
 @router.get("/documents/{id}")
-def get_document(id: DocumentId, user_id: UserId):
+def get_document(id: DocumentId, user_id: UserId, today: Today):
     with database() as conn:
-        return find_document(conn, user_id, id)
+        return find_document(conn, user_id, id, today)
 
 
 @router.delete("/documents/{id}", status_code=204)

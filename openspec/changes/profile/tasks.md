@@ -16,7 +16,7 @@
 ## 3. 确定性规则
 
 - [x] 3.1 实现 `expiry_status(days_left)` 与 `?today=` 注入；验证：20 天→expiring_soon、-1 天→expired、31 天→valid 的参数化测试
-- [ ] 3.2 把 `expiry_status` / `days_left` 加进 GET documents 输出，不调用任何模型；验证：测试 monkeypatch 模型层为空仍通过
+- [x] 3.2 把 `expiry_status` / `days_left` 加进 GET documents 输出，不调用任何模型；验证：测试 monkeypatch 模型层为空仍通过
 
 ## 4. 导出、删除、审计
 

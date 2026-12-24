@@ -1,3 +1,5 @@
+import socket
+import sys
 from datetime import date, datetime, timezone
 
 import pytest
@@ -195,3 +197,29 @@ def test_shanghai_midnight(monkeypatch):
     monkeypatch.setattr(dates, "datetime", Clock)
     assert dates.resolve_today() == date(2027, 1, 1)
     assert dates.resolve_today(date(2026, 1, 1)) == date(2026, 1, 1)
+
+
+def test_expiry_offline(runner, monkeypatch):
+    def no_network(*args):
+        pytest.fail("日期计算不应访问网络")
+
+    monkeypatch.setitem(sys.modules, "sglang", None)
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    created = runner.post("/api/documents?today=2027-05-12", headers=ZHOU, json=MEDICAL).json()
+    assert created["days_left"] == 20
+    for today, days, status in [
+        ("2027-05-01", 31, "valid"), ("2027-05-02", 30, "expiring_soon"),
+        ("2027-06-01", 0, "expiring_soon"), ("2027-06-02", -1, "expired"),
+    ]:
+        params = {"today": today}
+        doc, = runner.get("/api/documents", headers=ZHOU, params=params).json()
+        assert (doc["days_left"], doc["expiry_status"]) == (days, status)
+        assert runner.get("/api/profile", headers=ZHOU, params=params).json()["documents"] == [doc]
+
+
+@pytest.mark.parametrize("today", ["2027-02-29", "20270201", "2027-02-01T00:00:00Z", ""])
+def test_invalid_today(runner, today):
+    response = runner.post("/api/documents", params={"today": today}, headers=ZHOU, json=MEDICAL)
+    assert response.status_code == 400
+    assert "today" in response.json()["error"]["fields"]
+    assert runner.get("/api/documents", headers=ZHOU).json() == []
