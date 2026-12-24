@@ -172,3 +172,32 @@ async def test_complete_and_uncomplete_persist(bff):
     assert (await bff.post(url + "/uncomplete", headers=ZHOU)).json() == pending
     db.init_db()
     assert await tasks(bff, TODAY, today=today) == [task]
+
+
+@pytest.mark.parametrize("action", ["complete", "uncomplete"])
+async def test_owner_only(bff, action):
+    (await add(bff, SUZHOU)).raise_for_status()
+    assert await tasks(bff, headers=LING) == []
+    (await add(bff, SUZHOU, headers=LING)).raise_for_status()
+    mine = (await tasks(bff))[0]
+    other = (await tasks(bff, headers=LING))[0]
+    assert mine["id"] != other["id"]
+    if action == "uncomplete":
+        (await bff.post(f"/api/tasks/{mine['id']}/complete", headers=ZHOU)).raise_for_status()
+    before = await tasks(bff)
+    denied = await bff.post(f"/api/tasks/{mine['id']}/{action}?user_id=u01", headers=LING)
+    absent = await bff.post(f"/api/tasks/99999/{action}", headers=LING)
+    assert denied.status_code == absent.status_code == 404
+    assert denied.json() == absent.json()
+    assert await tasks(bff) == before
+    assert (await tasks(bff, headers=LING))[0] == other
+
+
+@pytest.mark.parametrize(("method", "path"), [
+    ("GET", "/api/timeline"), ("GET", TODAY),
+    ("POST", "/api/tasks/1/complete"), ("POST", "/api/tasks/1/uncomplete"),
+])
+async def test_identity_required(client, method, path):
+    response = await client.request(method, path)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthorized"
