@@ -49,3 +49,19 @@ def init_db() -> None:
                 at TEXT NOT NULL
             )
         """)
+        # 固定表名和操作，触发器随业务事务提交，级联删除和种子写入也不会漏记。
+        for table, key in (("profile", "user_id"), ("document", "id")):
+            for event, action, row in (
+                ("INSERT", "create", "NEW"),
+                ("UPDATE", "update", "NEW"),
+                ("DELETE", "delete", "OLD"),
+            ):
+                conn.execute(f"""
+                    CREATE TRIGGER IF NOT EXISTS audit_{table}_{action}
+                    AFTER {event} ON {table}
+                    BEGIN
+                        INSERT INTO audit_log(user_id, action, target, at)
+                        VALUES ({row}.user_id, '{table}.{action}', '{table}:' || {row}.{key},
+                                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+                    END
+                """)

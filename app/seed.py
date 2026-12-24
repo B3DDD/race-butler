@@ -18,6 +18,12 @@ def seed_demo() -> None:
     init_db()
     with database(write=True) as conn:
         for user_id, (name, city) in DEMO_USERS.items():
+            # 一键启动可能再次执行 seed，尊重用户主动删除的档案。
+            if conn.execute(
+                "SELECT 1 FROM audit_log WHERE user_id = ? AND action = 'profile.delete'",
+                (user_id,),
+            ).fetchone():
+                continue
             created = conn.execute(
                 """INSERT INTO profile(user_id, display_name, home_city, updated_at)
                    VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

@@ -250,7 +250,7 @@ def test_delete_profile(client):
     assert old
     response = client.delete("/api/profile", headers=ZHOU)
     assert response.status_code == 204 and not response.content
-    db.init_db()
+    seed_demo()
     assert client.get("/api/profile", headers=ZHOU).status_code == 404
     assert client.get("/api/profile/export", headers=ZHOU).status_code == 404
     assert client.get("/api/documents", headers=ZHOU).json() == []
@@ -264,3 +264,40 @@ def test_delete_profile(client):
     assert client.get("/api/documents", headers=ZHOU).json() == []
     for doc in old:
         assert client.get(f"/api/documents/{doc['id']}", headers=ZHOU).status_code == 404
+
+
+def test_audit_log(runner):
+    private = dict(PROFILE, emergency_contact="紧急联系人甲")
+    runner.put("/api/profile", headers=ZHOU, json=private).raise_for_status()
+    first = runner.post("/api/documents", headers=ZHOU, json=MEDICAL).json()
+    second = runner.post("/api/documents", headers=ZHOU, json=MEDICAL).json()
+    path = f"/api/documents/{first['id']}"
+    assert runner.delete(path, headers=LING).status_code == 404
+    assert runner.delete(path, headers=ZHOU).status_code == 204
+    assert runner.delete(path, headers=ZHOU).status_code == 404
+    runner.get("/api/profile/export", headers=ZHOU).raise_for_status()
+    runner.delete("/api/profile", headers=ZHOU).raise_for_status()
+    with db.database() as conn:
+        rows = conn.execute("SELECT * FROM audit_log ORDER BY id").fetchall()
+    assert [(row["action"], row["target"]) for row in rows] == [
+        ("profile.create", "profile:u01"),
+        ("profile.update", "profile:u01"),
+        ("document.create", f"document:{first['id']}"),
+        ("document.create", f"document:{second['id']}"),
+        ("document.delete", f"document:{first['id']}"),
+        ("document.delete", f"document:{second['id']}"),
+        ("profile.delete", "profile:u01"),
+    ]
+    for row in rows:
+        assert row["user_id"] == "u01" and row["at"]
+        assert all(value not in str(dict(row)) for value in private.values())
+
+
+def test_audit_rollback(runner):
+    with pytest.raises(RuntimeError):
+        with db.database(write=True) as conn:
+            conn.execute("DELETE FROM profile WHERE user_id = 'u01'")
+            raise RuntimeError("模拟写入中断")
+    with db.database() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0] == 1
+    assert runner.get("/api/profile", headers=ZHOU).status_code == 200
