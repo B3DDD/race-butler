@@ -152,3 +152,25 @@ def test_user_isolation(runner):
     assert spoofed.status_code == 400
     assert runner.get(path, headers=ZHOU).json() == doc
     assert runner.get("/api/profile", headers=ZHOU).json()["profile"]["display_name"] == "小周"
+
+
+def test_contract_responses(client):
+    errors = [
+        (client.put("/api/profile", headers=ZHOU, json={}), 400, "validation_error"),
+        (client.put("/api/profile", headers={**ZHOU, "Content-Type": "application/json"},
+                    content=b"{"), 400, "validation_error"),
+        (client.delete("/api/documents/bad-id", headers=ZHOU), 400, "validation_error"),
+        (client.get("/api/profile"), 401, "unauthorized"),
+        (client.get("/api/profile", headers=ZHOU), 404, "not_found"),
+    ]
+    for response, status, code in errors:
+        assert response.status_code == status
+        error = response.json()["error"]
+        assert error["code"] == code and error["message"]
+        assert isinstance(error["fields"], dict) and error["missing"] == []
+        if status == 400:
+            assert error["fields"]
+    responses = [resp for resp, _, _ in errors] + [client.get("/healthz")]
+    assert len({resp.headers["X-Request-ID"] for resp in responses}) == len(responses)
+    for response in responses:
+        assert response.headers["content-type"] == "application/json; charset=utf-8"
