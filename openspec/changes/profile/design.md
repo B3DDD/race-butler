@@ -40,6 +40,7 @@ audit_log(id INTEGER PK AUTOINCREMENT, user_id TEXT, action TEXT NOT NULL,
 | GET | `/api/profile` | profile + documents（带 expiry_status） |
 | PUT | `/api/profile` | 更新最小档案 |
 | GET/POST | `/api/documents`（POST 可加 `?today=`） | 列表 / 201 新建 |
+| GET | `/api/documents/{id}` | v1，落实按 ID 读取和跨用户读取场景。沿用列表单项的字段，越权与不存在均返回 404 |
 | DELETE | `/api/documents/{id}` | 204 + audit |
 | GET | `/api/profile/export` | `{profile, documents, exported_at}` |
 | DELETE | `/api/profile` | 清 profile + documents，写 audit |

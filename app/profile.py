@@ -4,22 +4,15 @@ import json
 from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Path, Response
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, field_validator
 
 from app.db import database
-from app.seed import DEMO_USERS
 
 router = APIRouter(prefix="/api")
 
-
-def demo_user(x_demo_user: Annotated[str | None, Header()] = None) -> str:
-    if x_demo_user not in DEMO_USERS:
-        raise HTTPException(401, "请提供有效的演示身份")
-    return x_demo_user
-
-
-UserId = Annotated[str, Depends(demo_user)]
+UserId = Annotated[str, Header(alias="X-Demo-User")]
+DocumentId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 class ProfileInput(BaseModel):
@@ -70,6 +63,15 @@ def documents_for(conn, user_id: str) -> list[dict]:
     return [document_summary(row) for row in rows]
 
 
+def find_document(conn, user_id: str, document_id: int) -> dict:
+    row = conn.execute(
+        "SELECT * FROM document WHERE id = ? AND user_id = ?", (document_id, user_id)
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "文档不存在")
+    return document_summary(row)
+
+
 def profile_snapshot(conn, user_id: str) -> dict:
     row = conn.execute("SELECT * FROM profile WHERE user_id = ?", (user_id,)).fetchone()
     if row is None:
@@ -118,14 +120,17 @@ def create_document(user_id: UserId, body: DocumentInput):
             (user_id, body.type, body.title, body.issued_at.isoformat() if body.issued_at else None,
              body.valid_until.isoformat(), detail),
         )
-        row = conn.execute(
-            "SELECT * FROM document WHERE id = ? AND user_id = ?", (cursor.lastrowid, user_id)
-        ).fetchone()
-        return document_summary(row)
+        return find_document(conn, user_id, cursor.lastrowid)
+
+
+@router.get("/documents/{id}")
+def get_document(id: DocumentId, user_id: UserId):
+    with database() as conn:
+        return find_document(conn, user_id, id)
 
 
 @router.delete("/documents/{id}", status_code=204)
-def delete_document(id: int, user_id: UserId):
+def delete_document(id: DocumentId, user_id: UserId):
     with database(write=True) as conn:
         deleted = conn.execute("DELETE FROM document WHERE id = ? AND user_id = ?", (id, user_id))
         if not deleted.rowcount:

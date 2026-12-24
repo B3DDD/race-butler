@@ -124,3 +124,31 @@ def test_document_validation(runner, body, field):
     assert response.status_code == 400
     assert field in response.json()["error"]["fields"]
     assert runner.get("/api/documents", headers=ZHOU).json() == []
+
+
+@pytest.mark.parametrize(("method", "path"), [
+    ("GET", "/api/profile"), ("PUT", "/api/profile"),
+    ("GET", "/api/documents"), ("POST", "/api/documents"),
+    ("GET", "/api/documents/1"), ("DELETE", "/api/documents/1"),
+])
+def test_identity_required(client, method, path):
+    for headers in ({}, {"X-Demo-User": "u06"}, [*ZHOU.items(), *LING.items()]):
+        assert client.request(method, path, headers=headers).status_code == 401
+
+
+def test_user_isolation(runner):
+    body = {"display_name": "阿玲", "home_city": "杭州"}
+    runner.put("/api/profile", headers=LING, json=body).raise_for_status()
+    doc = runner.post("/api/documents", headers=ZHOU, json=MEDICAL).json()
+    path = f"/api/documents/{doc['id']}"
+    assert runner.get("/api/documents?user_id=u01", headers=LING).json() == []
+    assert runner.get("/api/profile", headers=LING).json()["documents"] == []
+    for method in ["GET", "DELETE"]:
+        denied = runner.request(method, path, headers=LING)
+        absent = runner.request(method, "/api/documents/999", headers=LING)
+        assert denied.status_code == absent.status_code == 404
+        assert denied.json() == absent.json()
+    spoofed = runner.post("/api/documents", headers=LING, json=dict(MEDICAL, user_id="u01"))
+    assert spoofed.status_code == 400
+    assert runner.get(path, headers=ZHOU).json() == doc
+    assert runner.get("/api/profile", headers=ZHOU).json()["profile"]["display_name"] == "小周"

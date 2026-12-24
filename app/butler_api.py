@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.db import init_db
 from app.profile import router
+from app.seed import DEMO_USERS
 
 
 @asynccontextmanager
@@ -19,6 +20,15 @@ async def lifespan(app: FastAPI):
 # 默认交互文档需要 CDN，离线版不加载。
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(router)
+
+
+@app.middleware("http")
+async def demo_identity(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        users = request.headers.getlist("X-Demo-User")
+        if len(users) != 1 or users[0] not in DEMO_USERS:
+            return JSONResponse({"detail": "请提供有效的演示身份"}, status_code=401)
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)
