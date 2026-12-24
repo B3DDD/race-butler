@@ -3,7 +3,7 @@
 ## 1. race-api 客户端与赛季存储
 
 - [x] 1.1 在 `app/` 新增 `race_client.py`（httpx 或 requests；base 来自 `RACE_API_URL`，默认 `http://127.0.0.1:8101`，超时 ≤5s）；验证：对 stub 返回 `race_id` 的 GET 成功
-- [ ] 1.2 新增 `season_race` 表（主键 user_id+race_id），提供 `ensure_schema()`；验证：`sqlite3 data/butler.db ".schema season_race"` 有定义
+- [x] 1.2 新增 `season_race` 表（主键 user_id+race_id），提供 `ensure_schema()`；验证：`sqlite3 data/butler.db ".schema season_race"` 有定义
 - [ ] 1.3 `GET /api/races` 支持 q/month/province，`GET /api/races/{id}` 透传 evidence；验证：pytest 用 fixture 断言 evidence 三字段存在
 
 ## 2. 批量导入与赛季读取

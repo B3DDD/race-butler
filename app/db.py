@@ -18,7 +18,20 @@ def database(*, write: bool = False):
 
 def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ensure_schema()
+
+
+def ensure_schema() -> None:
+    """在已有 F01 数据库上也可重复执行，保留用户档案和导入记录。"""
     with database(write=True) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS season_race (
+                user_id TEXT NOT NULL,
+                race_id TEXT NOT NULL,
+                added_at TEXT NOT NULL,
+                PRIMARY KEY (user_id, race_id)
+            )
+        """)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS profile (
                 user_id TEXT PRIMARY KEY NOT NULL,

@@ -3,14 +3,23 @@ from contextlib import aclosing
 import httpx
 import pytest
 
+from app import db
 from app.race_client import fetch_race, race_http
 
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
+def test_season_schema(db_path):
+    db.init_db()
+    with db.database(write=True) as conn:
+        conn.execute("INSERT INTO season_race VALUES ('u01', 'race-1', '2026-12-24')")
+    db.ensure_schema()
+    with db.database() as conn:
+        columns = conn.execute("PRAGMA table_info(season_race)")
+        assert [(c["name"], c["pk"]) for c in columns] == [
+            ("user_id", 1), ("race_id", 2), ("added_at", 0)
+        ]
+        assert conn.execute("SELECT COUNT(*) FROM season_race").fetchone()[0] == 1
 
 
 async def test_race_client_stub():

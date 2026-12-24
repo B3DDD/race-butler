@@ -2,11 +2,9 @@ import socket
 import sys
 from datetime import date, datetime, timezone
 
-import httpx
 import pytest
 
 from app import dates, db
-from app.butler_api import app
 from app.seed import seed_demo
 
 pytestmark = pytest.mark.anyio
@@ -15,26 +13,6 @@ ZHOU = {"X-Demo-User": "u01"}
 LING = {"X-Demo-User": "u02"}
 PROFILE = {"display_name": "小周", "home_city": "上海"}
 MEDICAL = {"type": "medical", "issued_at": "2026-12-01", "valid_until": "2027-06-01"}
-
-
-@pytest.fixture
-def db_path(tmp_path, monkeypatch):
-    path = tmp_path / "butler.db"
-    monkeypatch.setattr(db, "DB_PATH", path)
-    return path
-
-
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
-@pytest.fixture
-async def client(db_path):
-    async with app.router.lifespan_context(app), httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:8000", trust_env=False
-    ) as http:
-        yield http
 
 
 async def test_health(client, db_path):
