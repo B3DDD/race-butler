@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参赛思路 · 5 个赛季多赛跑者，1 个跑赛管家（P0 改版）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1eee6; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; }
+  .card { max-width: 1680px; margin: 0 auto; padding: 24px; }
+  img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.08); background: #FBF9F3; }
+  .hint { max-width: 1600px; margin: 12px auto 0; color: #7b8190; font-size: 13px; line-height: 1.7; }
+  .hint code { background: #ece8dc; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="competition-idea-architecture.svg" alt="参赛思路架构图：5 个手机 APP 同时提任务 → Harness Agent（SG-Agent）拆任务、调本地工具、做约束校验 → 行程卡；冻结测试集与同一次 run 的日志进 Dashboard，证明答得对、跑得稳。数据底座是赛事信息质检，模型是单机 SGLang。">
+  </div>
+  <p class="hint">27_SGLang黑客松 · 2026-12-24 P0 改版 · 「5 个赛季多赛跑者，1 个跑赛管家」· 5 并发演示（设计容量 50 见 <code>云端架构-50人赛事助手.md</code>）· 模拟数据如实标注 · 图内所有性能数字为待测占位，不是实测</p>
+</body>
+</html>

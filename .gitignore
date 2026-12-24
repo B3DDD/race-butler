@@ -1,0 +1,38 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Runtime
+logs/
+runs/
+*.log
+*.sqlite
+*.db
+*.db-journal
+
+# Models / weights (never commit)
+models/
+*.safetensors
+*.gguf
+*.bin
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

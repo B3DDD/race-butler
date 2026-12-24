@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "tag": "smoke",
+    "n": 4,
+    "ok": 4,
+    "concurrency": 2,
+    "wall_s": 1.45,
+    "throughput_rps": 2.75,
+    "ttft_ms": {
+      "avg": 297.1,
+      "p50": 402.1,
+      "p95": 505.6,
+      "min": 137.7
+    },
+    "total_ms": {
+      "avg": 720.8,
+      "p50": 919.7,
+      "p95": 919.8
+    },
+    "prefix_chars": 191,
+    "errors": 0
+  },
+  "runs": [
+    {
+      "ttft_ms": 402.1,
+      "total_ms": 919.8,
+      "chunks": 64
+    },
+    {
+      "ttft_ms": 505.6,
+      "total_ms": 919.7,
+      "chunks": 64
+    },
+    {
+      "ttft_ms": 137.7,
+      "total_ms": 522.0,
+      "chunks": 64
+    },
+    {
+      "ttft_ms": 143.0,
+      "total_ms": 521.7,
+      "chunks": 64
+    }
+  ]
+}

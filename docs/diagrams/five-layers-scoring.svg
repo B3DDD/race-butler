@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A8494"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1b1b1b" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1100" fill="#FBF9F3"/>
+
+  <!-- Header -->
+  <text x="70" y="56" font-size="34" font-weight="700" fill="#14213D">Build on SGLang · 五层定位与评分</text>
+  <text x="70" y="92" font-size="19" fill="#5C6470">产品是主舞台，SGLang 是发动机 —— 85 分在应用，15 分是可选的推理优化</text>
+
+  <!-- Score ribbon -->
+  <rect x="70" y="112" width="511" height="30" rx="8" fill="#0F766E"/>
+  <text x="325" y="132" text-anchor="middle" font-size="15" fill="#FFFFFF">用户价值 35</text>
+  <rect x="585" y="112" width="434" height="30" rx="8" fill="#1D4ED8"/>
+  <text x="802" y="132" text-anchor="middle" font-size="15" fill="#FFFFFF">完成度 30</text>
+  <rect x="1023" y="112" width="288" height="30" rx="8" fill="#6D28D9"/>
+  <text x="1167" y="132" text-anchor="middle" font-size="15" fill="#FFFFFF">创意 20</text>
+  <rect x="1315" y="112" width="215" height="30" rx="8" fill="#B45309"/>
+  <text x="1422" y="132" text-anchor="middle" font-size="15" fill="#FFFFFF">推理优化 15 · 可选</text>
+
+  <!-- Row 1: 需求 / 场景层 -->
+  <g>
+    <rect x="70" y="176" width="230" height="150" rx="16" fill="#E3F2ED" stroke="#BFDAD2"/>
+    <text x="88" y="224" font-size="24" font-weight="700" fill="#0F5C52">需求 · 场景层</text>
+    <text x="88" y="252" font-size="15" fill="#3F6B63">谁会痛？为什么痛？</text>
+    <text x="88" y="296" font-size="20" font-weight="700" fill="#0F766E">35 分</text>
+
+    <rect x="312" y="176" width="1248" height="150" rx="16" fill="#FFFFFF" stroke="#E6E0D2" filter="url(#shadow)"/>
+    <text x="340" y="228" font-size="27" font-weight="700" fill="#14213D">1000 名跑者 × 每人关注 5 场 = 5,000 个「报错名就白跑」的检查点</text>
+    <text x="340" y="268" font-size="18" fill="#555D6B">报名起止 · 比赛日 · 抽签日 · 报名链接 · 名额 —— 任一条过时或冲突，跑者就可能白跑一趟</text>
+    <rect x="340" y="284" width="220" height="26" rx="13" fill="#EDF7F3" stroke="#BFDAD2"/>
+    <text x="450" y="302" text-anchor="middle" font-size="14" fill="#0F5C52">设计容量 · 1000 用户</text>
+  </g>
+
+  <!-- Row 2: 产品层 -->
+  <g>
+    <rect x="70" y="340" width="230" height="150" rx="16" fill="#E4EDFB" stroke="#BFD2F0"/>
+    <text x="88" y="388" font-size="24" font-weight="700" fill="#1A3F7A">产品层</text>
+    <text x="88" y="416" font-size="15" fill="#3E5C86">做什么？给谁用？</text>
+    <text x="88" y="462" font-size="20" font-weight="700" fill="#1D4ED8">30 + 20 分</text>
+
+    <rect x="312" y="340" width="1248" height="150" rx="16" fill="#FFFFFF" stroke="#E6E0D2" filter="url(#shadow)"/>
+    <rect x="334" y="364" width="286" height="102" rx="12" fill="#F7F9FC" stroke="#D9E1EC"/>
+    <text x="354" y="410" font-size="20" font-weight="700" fill="#1F2937">赛事日历 · 一键汇总</text>
+    <text x="354" y="442" font-size="14" fill="#6B7280">492 场 · 多来源聚合</text>
+
+    <rect x="632" y="364" width="286" height="102" rx="12" fill="#EDF7F3" stroke="#0F766E" stroke-width="2"/>
+    <text x="652" y="410" font-size="20" font-weight="700" fill="#0F5C52">赛事信息质检 ★</text>
+    <text x="652" y="442" font-size="14" fill="#3F6B63">12 字段 + 冲突 + 证据</text>
+
+    <rect x="930" y="364" width="286" height="102" rx="12" fill="#F7F9FC" stroke="#D9E1EC"/>
+    <text x="950" y="410" font-size="20" font-weight="700" fill="#1F2937">关注 &amp; 提醒</text>
+    <text x="950" y="442" font-size="14" fill="#6B7280">规则匹配 · 不耗 LLM</text>
+
+    <rect x="1228" y="364" width="286" height="102" rx="12" fill="#F7F9FC" stroke="#D9E1EC"/>
+    <text x="1248" y="410" font-size="20" font-weight="700" fill="#1F2937">跑者口碑洞察</text>
+    <text x="1248" y="442" font-size="14" fill="#6B7280">副线：评论 → 方面标签 + 证据</text>
+  </g>
+
+  <!-- Row 3: 系统层 -->
+  <g>
+    <rect x="70" y="504" width="230" height="150" rx="16" fill="#E9ECF2" stroke="#CDD3DE"/>
+    <text x="88" y="552" font-size="24" font-weight="700" fill="#2E3A4F">系统层</text>
+    <text x="88" y="580" font-size="15" fill="#51607A">怎么连？怎么复用？</text>
+    <text x="88" y="626" font-size="18" font-weight="700" fill="#3D4B63">计入完成度</text>
+
+    <rect x="312" y="504" width="1248" height="150" rx="16" fill="#FFFFFF" stroke="#E6E0D2" filter="url(#shadow)"/>
+
+    <!-- 6 flow boxes -->
+    <rect x="330" y="528" width="150" height="62" rx="10" fill="#F3F5F9" stroke="#CFD7E4"/>
+    <text x="405" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">492 场/年</text>
+    <text x="405" y="576" text-anchor="middle" font-size="13" fill="#6B7280">× 3 个来源</text>
+
+    <path d="M480,559 L510,559" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="512" y="528" width="200" height="62" rx="10" fill="#EDF7F3" stroke="#0F766E"/>
+    <text x="612" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#0F5C52">SGLang 抽取</text>
+    <text x="612" y="576" text-anchor="middle" font-size="13" fill="#3F6B63">12 字段 JSON</text>
+
+    <path d="M712,559 L742,559" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="744" y="528" width="130" height="62" rx="10" fill="#F3F5F9" stroke="#CFD7E4"/>
+    <text x="809" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">实体对齐</text>
+    <text x="809" y="576" text-anchor="middle" font-size="12" fill="#6B7280">同一场合并</text>
+
+    <path d="M874,559 L904,559" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="906" y="528" width="150" height="62" rx="10" fill="#F3F5F9" stroke="#CFD7E4"/>
+    <text x="981" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">冲突 / 时效</text>
+    <text x="981" y="576" text-anchor="middle" font-size="12" fill="#6B7280">日期 · 截止 · 链接</text>
+
+    <path d="M1056,559 L1086,559" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="1088" y="528" width="190" height="62" rx="10" fill="#F3F5F9" stroke="#CFD7E4"/>
+    <text x="1183" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">赛事级质检结果</text>
+    <text x="1183" y="576" text-anchor="middle" font-size="12" fill="#6B7280">证据句 + 置信度</text>
+
+    <path d="M1278,559 L1308,559" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="1310" y="528" width="222" height="62" rx="10" fill="#F3F5F9" stroke="#CFD7E4"/>
+    <text x="1421" y="553" text-anchor="middle" font-size="15" font-weight="700" fill="#1F2937">用户层：规则匹配</text>
+    <text x="1421" y="576" text-anchor="middle" font-size="12" fill="#6B7280">关注 · 提醒 · 千人复用</text>
+
+    <text x="330" y="630" font-size="18" font-weight="700" fill="#14213D">模型只负责抽字段；对齐、冲突、千人复用由代码完成 —— 一次计算，千人复用</text>
+  </g>
+
+  <!-- Row 4: 推理层 -->
+  <g>
+    <rect x="70" y="668" width="230" height="150" rx="16" fill="#FDF0DC" stroke="#EBCB9B"/>
+    <text x="88" y="716" font-size="24" font-weight="700" fill="#8A4B08">推理层</text>
+    <text x="88" y="744" font-size="15" fill="#9B6A2E">SGLang 发动机</text>
+    <text x="88" y="790" font-size="19" font-weight="700" fill="#B45309">15 分 · 可选</text>
+
+    <rect x="312" y="668" width="1248" height="150" rx="16" fill="#FFFFFF" stroke="#E6E0D2" filter="url(#shadow)"/>
+    <rect x="334" y="690" width="270" height="82" rx="12" fill="#FEF6E9" stroke="#F0D6AC"/>
+    <text x="352" y="726" font-size="18" font-weight="700" fill="#8A4B08">批量并发</text>
+    <text x="352" y="752" font-size="14" fill="#9B6A2E">S1 · S8 · Smax 三档负载</text>
+
+    <rect x="622" y="690" width="270" height="82" rx="12" fill="#FEF6E9" stroke="#F0D6AC"/>
+    <text x="640" y="726" font-size="18" font-weight="700" fill="#8A4B08">前缀缓存</text>
+    <text x="640" y="752" font-size="14" fill="#9B6A2E">同来源模板复用 → TTFT ↓</text>
+
+    <rect x="910" y="690" width="270" height="82" rx="12" fill="#FEF6E9" stroke="#F0D6AC"/>
+    <text x="928" y="726" font-size="18" font-weight="700" fill="#8A4B08">JSON Schema</text>
+    <text x="928" y="752" font-size="14" fill="#9B6A2E">约束解码 · 输出可解析</text>
+
+    <rect x="1198" y="690" width="270" height="82" rx="12" fill="#FEF6E9" stroke="#F0D6AC"/>
+    <text x="1216" y="726" font-size="18" font-weight="700" fill="#8A4B08">1,476 条 / 日</text>
+    <text x="1216" y="752" font-size="14" fill="#9B6A2E">单卡 48GB 跑完（实测口径）</text>
+
+    <text x="334" y="800" font-size="15" fill="#6B7280">方向二（可选）：同一套 workload 上做 benchmark —— 前缀缓存开/关、并发档位、量化前后精度。</text>
+  </g>
+
+  <!-- Row 5: 平台层 -->
+  <g>
+    <rect x="70" y="832" width="230" height="150" rx="16" fill="#EFEAFB" stroke="#D8CCF0"/>
+    <text x="88" y="880" font-size="24" font-weight="700" fill="#4C2A85">平台层</text>
+    <text x="88" y="908" font-size="15" fill="#6B5490">组委会给的基础</text>
+    <text x="88" y="954" font-size="18" font-weight="700" fill="#6D28D9">门槛 · 不计分</text>
+
+    <rect x="312" y="832" width="1248" height="150" rx="16" fill="#FFFFFF" stroke="#E6E0D2" filter="url(#shadow)"/>
+    <text x="340" y="888" font-size="21" font-weight="700" fill="#14213D">AMD Radeon PRO W7900D 48GB × 1（每队独占） · 官方统一 SGLang 镜像</text>
+    <text x="340" y="924" font-size="17" fill="#4B5563">Qwen4-35B / DaisyRose-27B · 魔搭下载 · 量化后单卡 · 断网一键启动 = 离线评测门槛</text>
+    <text x="340" y="958" font-size="14" fill="#8A8F98">其余（数据、代码、应用、文档、视频、benchmark）自己准备</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="70" y="1026" font-size="19" font-weight="700" fill="#14213D">主次关系：应用 85 分是主舞台；推理层 15 分是可选的加分题 —— 不是「只拼推理层」。</text>
+  <text x="70" y="1058" font-size="14" fill="#7B8190">数字口径：中国田协《2026 年全国马拉松赛事目录》492 场（公开）；1000 用户为设计容量；1,476 = 492 × 3 来源。赛期实测后替换。</text>
+  <text x="70" y="1082" font-size="13" fill="#9AA0AC">27_SGLang黑客松 · 2026-12-18 · 依据《Build on SGLang 完整赛事规则》</text>
+</svg>

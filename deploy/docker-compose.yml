@@ -1,0 +1,33 @@
+# 本地/比赛实例的 compose（示例，AMD 上按官方教程调整设备挂载）
+# 实际比赛环境以 AMD 统一镜像 + 官方启动方式为准
+services:
+  sglang:
+    image: ${SGLANG_IMAGE:-lmsysorg/sglang:latest}
+    command: >
+      python -m sglang.launch_server
+      --model-path ${MODEL_PATH:-/models/qwen4-35b-awq}
+      --host 0.0.0.0 --port 30000
+      --mem-fraction-static 0.85
+    ports:
+      - "30000:30000"
+    shm_size: "16gb"
+    volumes:
+      - ${MODELS_DIR:-./models}:/models:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:30000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      MODEL_PATH: ${MODEL_PATH:-/models/qwen4-35b-awq}
+      PORT: "30000"
+    depends_on:
+      sglang:
+        condition: service_healthy
+    volumes:
+      - ../reports:/app/reports

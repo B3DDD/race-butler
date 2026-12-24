@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1270" viewBox="0 0 1600 1270" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#7A8494"/>
+  </marker>
+  <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1b1b1b" flood-opacity="0.06"/>
+  </filter>
+</defs>
+
+<rect width="1600" height="1270" fill="#FBF9F3"/>
+<text x="60" y="48" font-size="33" font-weight="700" fill="#14213D">赛事助手 · 50 人云端架构</text>
+<text x="60" y="78" font-size="15.5" fill="#5C6470">手机 APP → HTTPS → SG-Agent（编排）→ SGLang（模型）｜ 赛事事实只读，质检离线跑</text>
+<text x="1540" y="46" font-size="14" font-weight="700" text-anchor="end" fill="#0F766E">容量口径：50 注册账号 · 峰值 10–20 并发</text>
+<text x="1540" y="70" font-size="12.5" text-anchor="end" fill="#5C6470">1× AMD Radeon PRO W7900D 48GB · 2026-12-23</text>
+<rect x="60" y="94" width="1480" height="42" rx="10" fill="#16233D"/>
+<text x="84" y="121" font-size="15" font-weight="700" fill="#FFFFFF">判定：50 人够用 —— 1 台 GPU 主机 · 1 个 SG-Agent worker · 1 个 SGLang 实例　｜　上线闸门：JWT 鉴权 · 路由白名单 · 3 层限流 · 模型只在内网</text>
+<rect x="60" y="150" width="1480" height="102" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="164" width="212" height="74" rx="14" fill="#E7F4EF" stroke="#BFDAD2" stroke-width="1.2"/>
+<text x="92" y="194" font-size="17.5" font-weight="700" fill="#0F5C52">终端 · 手机 APP</text>
+<text x="92" y="214" font-size="12.5" fill="#3F6B63">50 个用户 · 1 个入口</text>
+<text x="92" y="232" font-size="11.5" fill="#3F6B63">HarmonyOS 4.2 APK / PWA</text>
+<rect x="304" y="164" width="700" height="74" rx="12" fill="#F8FAFC" stroke="#E6E0D2" stroke-width="1.2"/>
+<text x="320" y="190" font-size="16.2" font-weight="700" fill="#14213D">手机 APP · 聊天 / 赛事卡 / 我的关注 / 站内通知</text>
+<text x="320" y="212" font-size="12.5" fill="#4B5563">只保存登录 token（系统安全存储），不存模型地址与 key；所有用户共用 :443 一个入口</text>
+<rect x="1016" y="164" width="500" height="74" rx="12" fill="#EEF4FF" stroke="#BFD2F0" stroke-width="1.2"/>
+<text x="1032" y="186" font-size="13.5" font-weight="700" fill="#1D4ED8">为什么是云端？（与“本机练习”的区别）</text>
+<text x="1032" y="206" font-size="12.2" fill="#374151">50 个用户各自装 App → 同一个后端；手机不跑模型。</text>
+<text x="1032" y="226" font-size="12.2" fill="#374151">离线评测禁外部 API：不接短信/推送，用邀请码 + 密码登录。</text>
+<line x1="440" y1="252" x2="440" y2="277" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="458" y="275" font-size="12.5" fill="#4B5563">HTTPS 443 · Authorization: Bearer &lt;JWT&gt; · TLS 1.2+</text>
+<rect x="60" y="280" width="1480" height="142" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="294" width="212" height="114" rx="14" fill="#E8EFFC" stroke="#BFD2F0" stroke-width="1.2"/>
+<text x="92" y="324" font-size="19" font-weight="700" fill="#1E40AF">① 接入层</text>
+<text x="92" y="346" font-size="12.5" fill="#3E5C86">公网唯一入口</text>
+<text x="92" y="366" font-size="12.5" fill="#3E5C86">TLS · 限流 · JWT</text>
+<text x="92" y="390" font-size="11.5" fill="#5B6B84">（Nginx 单实例）</text>
+<rect x="304" y="294" width="460" height="114" rx="12" fill="#FFFFFF" stroke="#BFD2F0" stroke-width="1.4"/>
+<text x="320" y="318" font-size="15.3" font-weight="700" fill="#1E3A8A">Nginx · 入口限流 + 负载均衡</text>
+<text x="320" y="340.0" font-size="12.2" fill="#374151">TLS 1.2+ · HSTS · 只开 443 · body ≤64k</text>
+<text x="320" y="357.5" font-size="12.2" fill="#374151">limit_req 5 r/s/IP · burst 10 · limit_conn 10</text>
+<text x="320" y="375.0" font-size="12.2" fill="#374151">least_conn + keepalive · /healthz</text>
+<text x="320" y="392.5" font-size="12.2" fill="#374151">NDJSON 不缓冲 · proxy_read_timeout 300s</text>
+<line x1="770" y1="350" x2="784" y2="350" stroke="#7A8494" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="792" y="294" width="330" height="114" rx="12" fill="#FFFFFF" stroke="#BFD2F0" stroke-width="1.4"/>
+<text x="808" y="318" font-size="15.3" font-weight="700" fill="#1E3A8A">登录 / JWT 鉴权</text>
+<text x="808" y="340.0" font-size="12.2" fill="#374151">邀请码 + 手机号 + 密码（离线，无短信）</text>
+<text x="808" y="357.5" font-size="12.2" fill="#374151">access 30 min · refresh 7 d 轮换</text>
+<text x="808" y="375.0" font-size="12.2" fill="#374151">user_id 只从 token 取；不认 body</text>
+<text x="808" y="392.5" font-size="12.2" fill="#374151">登录失败限速 5 次 / 5 min</text>
+<line x1="1122" y1="350" x2="1140" y2="350" stroke="#7A8494" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1148" y="294" width="368" height="114" rx="12" fill="#FFF7ED" stroke="#F1C27D" stroke-width="1.4"/>
+<text x="1164" y="318" font-size="15" font-weight="700" fill="#B45309">路由白名单（Nginx 层拦截）</text>
+<text x="1164" y="339.0" font-size="11.5" fill="#7C2D12">只放行：/api/chat · /api/conversations</text>
+<text x="1164" y="355.5" font-size="11.5" fill="#7C2D12">　　　　/api/events · /api/watchlist · /healthz</text>
+<text x="1164" y="372.0" font-size="11.5" fill="#7C2D12">关闭：/api/owner/* /api/llm/* /api/sandbox/*</text>
+<text x="1164" y="388.5" font-size="11.5" fill="#7C2D12">　　/api/harness/* /api/rlm/* /api/agents/* /api/autonomous/*</text>
+<line x1="440" y1="422" x2="440" y2="443" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="458" y="441" font-size="12.5" fill="#4B5563">X-Request-ID · X-Real-IP（只由 Nginx 设置）｜ 应用层仍然自己验 JWT</text>
+<rect x="60" y="446" width="1480" height="262" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="460" width="212" height="234" rx="14" fill="#F1ECFB" stroke="#CDC2F4" stroke-width="1.2"/>
+<text x="92" y="490" font-size="19" font-weight="700" fill="#5B21B6">② 应用层</text>
+<text x="92" y="518" font-size="16.5" font-weight="700" fill="#5B21B6">SG-Agent</text>
+<text x="92" y="538" font-size="12" fill="#4C3E77">FastAPI · uvicorn</text>
+<text x="92" y="556" font-size="12" fill="#4C3E77">1 worker · asyncio</text>
+<text x="92" y="584" font-size="11.5" fill="#4C3E77">复用：agent_loop / tool /</text>
+<text x="92" y="601" font-size="11.5" fill="#4C3E77">skill / memory</text>
+<text x="92" y="626" font-size="11.5" fill="#6B5B95">先不用：owner / sandbox /</text>
+<text x="92" y="643" font-size="11.5" fill="#6B5B95">autonomous / rlm</text>
+<text x="92" y="670" font-size="11" fill="#6B5B95">（进程内态 → 先只跑 1 worker）</text>
+<rect x="304" y="460" width="760" height="234" rx="14" fill="#FFFFFF" stroke="#CDC2F4" stroke-width="1.4"/>
+<text x="320" y="486" font-size="16" font-weight="700" fill="#5B21B6">SG-Agent · FastAPI / uvicorn（1 worker，asyncio 并发）</text>
+<text x="320" y="508" font-size="12" fill="#5C6470">队友代码作云端处理器：agent_loop · tool_registry · skill_registry · long-term memory</text>
+<rect x="320" y="522" width="356" height="68" rx="10" fill="#FFFFFF" stroke="#E5E0F2" stroke-width="1.1"/>
+<text x="332" y="542" font-size="13.2" font-weight="700" fill="#3B2D63">agent_loop · chat_service</text>
+<text x="332" y="560" font-size="10.9" fill="#4B5563">OpenAI 工具调用循环 → NDJSON 流式</text>
+<rect x="688" y="522" width="356" height="68" rx="10" fill="#FFFFFF" stroke="#E5E0F2" stroke-width="1.1"/>
+<text x="700" y="542" font-size="13.2" font-weight="700" fill="#3B2D63">skill 路由 · marathon-skill</text>
+<text x="700" y="560" font-size="10.9" fill="#4B5563">赛事 / 报名 / 冲突 / 关注 → 本地只读工具</text>
+<rect x="320" y="600" width="356" height="68" rx="10" fill="#FFFFFF" stroke="#E5E0F2" stroke-width="1.1"/>
+<text x="332" y="620" font-size="13.2" font-weight="700" fill="#3B2D63">tool_runtime｜本地只读工具</text>
+<text x="332" y="638" font-size="10.9" fill="#4B5563">events_search · event_detail · conflict_check · watchlist</text>
+<text x="332" y="654" font-size="10.9" fill="#4B5563">删掉 web_search / web_fetch / file_download / get_weather</text>
+<rect x="688" y="600" width="356" height="68" rx="10" fill="#FFFFFF" stroke="#E5E0F2" stroke-width="1.1"/>
+<text x="700" y="620" font-size="13.2" font-weight="700" fill="#3B2D63">会话 · 记忆（按 user_id 隔离）</text>
+<text x="700" y="638" font-size="10.9" fill="#4B5563">会话归属校验 · 每用户 namespace · 历史裁剪</text>
+<text x="700" y="654" font-size="10.9" fill="#4B5563">user_memory 全局文件 → 改成按 user_id 分</text>
+<text x="322" y="686" font-size="11.4" fill="#6B7280">硬上限：工具循环 ≤4 次 · 单轮 ≤60 s · max_tokens ≤512 · 全局 LLM 并发 ≤16 · 每用户同时 1 路流</text>
+<rect x="1080" y="460" width="444" height="234" rx="14" fill="#FFF7ED" stroke="#F1C27D" stroke-width="1.5"/>
+<text x="1096" y="484" font-size="14.2" font-weight="700" fill="#B45309">上线前必修（代码里已核实，带行号）</text>
+<text x="1096" y="509.0" font-size="11.8" fill="#7C2D12">① app.py:37　/api/chat 无鉴权 → 全站 JWT</text>
+<text x="1096" y="531.4" font-size="11.8" fill="#7C2D12">② app.py:53　收客户端 system role → 只收 user/assistant</text>
+<text x="1096" y="553.8" font-size="11.8" fill="#7C2D12">③ app.py:62　body.sessionId → (user_id, 会话) 归属校验</text>
+<text x="1096" y="576.2" font-size="11.8" fill="#7C2D12">④ app.py:179　/api/llm/config 无鉴权 → 下线</text>
+<text x="1096" y="598.6" font-size="11.8" fill="#7C2D12">⑤ app.py:200　/api/sandbox/execute → 下线</text>
+<text x="1096" y="621.0" font-size="11.8" fill="#7C2D12">⑥ thread_state.py:86/211　内存 dict → 先只跑 1 worker</text>
+<text x="1096" y="643.4" font-size="11.8" fill="#7C2D12">⑦ tools 默认走外网 → 换 4 个本地只读工具</text>
+<text x="1096" y="665.8" font-size="11.8" fill="#7C2D12">⑧ 无输入 / tool 循环上限 → 64KB · 2k 字 · ≤4 轮</text>
+<text x="1096" y="684" font-size="11" fill="#9A3412">另：data/owner_config.json 明文 secret 要删；llm_config → 内网 SGLang</text>
+<line x1="440" y1="708" x2="440" y2="729" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="458" y="727" font-size="12.5" fill="#4B5563">OpenAI 兼容：POST /v1/chat/completions ｜ 内网 HTTP + X-API-Key ｜ 只接受 SG-Agent 来源</text>
+<rect x="60" y="732" width="1480" height="146" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="746" width="212" height="118" rx="14" fill="#E7F4EF" stroke="#BFDAD2" stroke-width="1.2"/>
+<text x="92" y="776" font-size="19" font-weight="700" fill="#0F766E">③ 模型层</text>
+<text x="92" y="800" font-size="14.5" font-weight="700" fill="#0F766E">SGLang Server</text>
+<text x="92" y="820" font-size="12" fill="#3F6B63">1× W7900D 48GB</text>
+<text x="92" y="838" font-size="12" fill="#3F6B63">GPU · 只在内网</text>
+<rect x="304" y="746" width="560" height="118" rx="12" fill="#FFFFFF" stroke="#BFDAD2" stroke-width="1.4"/>
+<text x="320" y="771" font-size="15.5" font-weight="700" fill="#0F5C52">SGLang Server · Qwen4-35B（量化）</text>
+<text x="320" y="794.0" font-size="12.1" fill="#374151">1× AMD Radeon PRO W7900D 48GB ｜ OpenAI 兼容 /v1</text>
+<text x="320" y="811.5" font-size="12.1" fill="#374151">--api-key 校验 · --max-running-requests 16</text>
+<text x="320" y="829.0" font-size="12.1" fill="#374151">RadixAttention 前缀缓存（同一抽取模板可命中）</text>
+<text x="320" y="846.5" font-size="12.1" fill="#374151">不发布公网端口；仅 sg-agent 容器可达 :30000</text>
+<rect x="876" y="746" width="312" height="118" rx="12" fill="#FFF7ED" stroke="#F1C27D" stroke-width="1.4"/>
+<text x="890" y="770" font-size="14.5" font-weight="700" fill="#B45309">并发闸门（真正的负载均衡）</text>
+<text x="890" y="792.0" font-size="11.6" fill="#7C2D12">SG-Agent 内 asyncio.Semaphore(16)</text>
+<text x="890" y="806.8" font-size="11.6" fill="#7C2D12">每用户同时 1 路流</text>
+<text x="890" y="821.6" font-size="11.6" fill="#7C2D12">满 → 429 + Retry-After</text>
+<text x="890" y="836.4" font-size="11.6" fill="#7C2D12">排队 ≤30 s；超时也回 429</text>
+<text x="890" y="851.2" font-size="11.6" fill="#7C2D12">单轮超时 ≤60 s</text>
+<rect x="1200" y="746" width="324" height="118" rx="12" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="1214" y="770" font-size="14" font-weight="700" fill="#334155">扩容路径（以后）</text>
+<text x="1214" y="794" font-size="12" fill="#475569">加卡 → 每卡 1 个 SGLang 实例</text>
+<text x="1214" y="812" font-size="12" fill="#475569">前面：前缀感知路由 / 粘性</text>
+<text x="1214" y="830" font-size="12" fill="#475569">SG-Agent 多副本 → 先外置会话</text>
+<text x="1214" y="848" font-size="12" fill="#475569">50 人阶段：不做</text>
+<text x="458" y="894" font-size="12.5" fill="#4B5563">② 应用层直接读写 ④ 数据层：SQL · Redis · 只读快照（模型层不访问数据）</text>
+<rect x="60" y="902" width="1480" height="132" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="916" width="212" height="104" rx="14" fill="#FFF4E0" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="92" y="946" font-size="19" font-weight="700" fill="#92400E">④ 数据层</text>
+<text x="92" y="970" font-size="12" fill="#8A5A1E">私有 · 只给 SG-Agent</text>
+<text x="92" y="990" font-size="12" fill="#8A5A1E">业务库 + 只读快照</text>
+<rect x="304" y="916" width="298" height="104" rx="12" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="318" y="944" font-size="14" font-weight="700" fill="#92400E">PostgreSQL</text>
+<text x="318" y="968.0" font-size="11.8" fill="#4B5563">users · conversations · messages</text>
+<text x="318" y="985.5" font-size="11.8" fill="#4B5563">watchlist · events · evidence</text>
+<text x="318" y="1003.0" font-size="11.8" fill="#4B5563">audit_log（谁改了什么）</text>
+<rect x="610" y="916" width="298" height="104" rx="12" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="624" y="944" font-size="14" font-weight="700" fill="#92400E">Redis（可选）</text>
+<text x="624" y="968.0" font-size="11.8" fill="#4B5563">会话缓存 · 限流计数</text>
+<text x="624" y="985.5" font-size="11.8" fill="#4B5563">并发计数 / 排队</text>
+<text x="624" y="1003.0" font-size="11.8" fill="#4B5563">多副本前：会话外置到这</text>
+<rect x="916" y="916" width="298" height="104" rx="12" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="930" y="944" font-size="14" font-weight="700" fill="#92400E">只读快照 · data/</text>
+<text x="930" y="968.0" font-size="11.8" fill="#4B5563">events_runChina_2026.csv（430）</text>
+<text x="930" y="985.5" font-size="11.8" fill="#4B5563">qa_results/*.jsonl · evidence/</text>
+<text x="930" y="1003.0" font-size="11.8" fill="#4B5563">挂载 :ro，应用不可写</text>
+<rect x="1222" y="916" width="316" height="104" rx="12" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="1236" y="944" font-size="14" font-weight="700" fill="#92400E">备份 / 对象存储</text>
+<text x="1236" y="968.0" font-size="11.8" fill="#4B5563">每日 pg_dump + 快照 → 异机</text>
+<text x="1236" y="985.5" font-size="11.8" fill="#4B5563">保留 ≥7 天 · 恢复演练</text>
+<text x="1236" y="1003.0" font-size="11.8" fill="#4B5563">磁盘加密 · 访问受控</text>
+<rect x="60" y="1058" width="1480" height="150" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="1072" width="212" height="122" rx="14" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="92" y="1100" font-size="16.8" font-weight="700" fill="#334155">⑤ 离线质检 / 运维</text>
+<text x="92" y="1122" font-size="12" fill="#475569">每日 03:00</text>
+<text x="92" y="1142" font-size="12" fill="#475569">批处理不抢交互 GPU</text>
+<text x="92" y="1168" font-size="11.5" fill="#64748B">赛期离线可交付</text>
+<text x="320" y="1084" font-size="12.8" font-weight="700" fill="#5B21B6">赛事质检批处理（离线）：赛事级一次算好 → 关注者只做规则匹配（不为每个用户调一次模型）</text>
+<rect x="304" y="1094" width="148" height="62" rx="10" fill="#FFFFFF" stroke="#DDE1E8" stroke-width="1.1"/>
+<text x="312" y="1118" font-size="12.3" font-weight="700" fill="#3B2D63">来源正文</text>
+<text x="312" y="1139" font-size="10.9" fill="#4B5563">目录 · 公告 · 报名页</text>
+<line x1="454" y1="1125" x2="461" y2="1125" stroke="#7A8494" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="462" y="1094" width="148" height="62" rx="10" fill="#F5F3FF" stroke="#CDC2F4" stroke-width="1.1"/>
+<text x="470" y="1118" font-size="12.3" font-weight="700" fill="#3B2D63">SGLang 抽取</text>
+<text x="470" y="1139" font-size="10.9" fill="#4B5563">12 字段 · JSON Schema</text>
+<line x1="612" y1="1125" x2="619" y2="1125" stroke="#7A8494" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="620" y="1094" width="148" height="62" rx="10" fill="#FFFFFF" stroke="#DDE1E8" stroke-width="1.1"/>
+<text x="628" y="1118" font-size="12.3" font-weight="700" fill="#3B2D63">实体对齐</text>
+<text x="628" y="1139" font-size="10.9" fill="#4B5563">赛事名 / 城市 / 日期</text>
+<line x1="770" y1="1125" x2="777" y2="1125" stroke="#7A8494" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="778" y="1094" width="148" height="62" rx="10" fill="#F5F3FF" stroke="#CDC2F4" stroke-width="1.1"/>
+<text x="786" y="1118" font-size="12.3" font-weight="700" fill="#3B2D63">冲突 · 时效</text>
+<text x="786" y="1139" font-size="10.9" fill="#4B5563">改期 · 过期报名</text>
+<line x1="928" y1="1125" x2="935" y2="1125" stroke="#7A8494" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="936" y="1094" width="148" height="62" rx="10" fill="#FFFFFF" stroke="#DDE1E8" stroke-width="1.1"/>
+<text x="944" y="1118" font-size="12.3" font-weight="700" fill="#3B2D63">发布 + 通知</text>
+<text x="944" y="1139" font-size="10.9" fill="#4B5563">events · evidence · 站内</text>
+<text x="320" y="1178" font-size="11.6" fill="#4B5563">批处理并发 2–4（独立信号量）· 03:00 起跑，避开早/晚高峰 · 输入用已存快照（不依赖实时外网）</text>
+<text x="320" y="1197" font-size="11.6" fill="#4B5563">结果 = 事件 + 证据；用户层只做关注/规则匹配与提醒 → 一次计算，N 个关注者复用</text>
+<rect x="1096" y="1074" width="444" height="120" rx="12" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="1110" y="1096" font-size="14" font-weight="700" fill="#334155">运维 &amp; 观测</text>
+<text x="1110" y="1116.0" font-size="11" fill="#475569">Prometheus · Grafana · Loki（request_id · user · latency）</text>
+<text x="1110" y="1132.5" font-size="11" fill="#475569">告警：5xx、TTFT p95、429 比例、GPU KV 使用率</text>
+<text x="1110" y="1149.0" font-size="11" fill="#475569">GPU：amd-smi 看显存；一卡一实例</text>
+<text x="1110" y="1165.5" font-size="11" fill="#475569">只开 443；SSH 密钥 + 管理 IP；日志脱敏</text>
+<text x="1110" y="1182.0" font-size="11" fill="#475569">压测：1 → 5 → 10 → 20 并发，记录 TTFT / 错误率</text>
+<text x="60" y="1238" font-size="12" fill="#5C6470">实线 = 主请求路径　·　橙框 = 安全 / 上线必修　·　层级自上而下 = 从外到内</text>
+<text x="1540" y="1238" font-size="11.3" text-anchor="end" fill="#5C6470">Build on SGLang · 27_SGLang黑客松 · docs/diagrams/cloud-architecture-50users.svg　｜　数字为设计假设，以赛期实测为准</text>
+</svg>

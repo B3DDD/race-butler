@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1272" viewBox="0 0 1600 1272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#7A8494"/>
+  </marker>
+  <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1b1b1b" flood-opacity="0.06"/>
+  </filter>
+</defs>
+
+<rect width="1600" height="1272" fill="#FBF9F3"/>
+<text x="60" y="46" font-size="30" font-weight="700" fill="#14213D">参赛思路 · 5 个赛季多赛跑者，1 个跑赛管家</text>
+<text x="60" y="78" font-size="14.5" fill="#5C6470">手机 APP 提赛季需求 → Harness Agent 拆任务 · 调本地工具 · 按规则校验 → 交计划卡 → 同一次 run 的日志进 Dashboard，证明答得对、跑得稳</text>
+<text x="1540" y="44" font-size="13" font-weight="700" text-anchor="end" fill="#0F766E">Build on SGLang · 全程断网 · 1× W7900D 48GB</text>
+<text x="1540" y="66" font-size="12.3" text-anchor="end" fill="#0F766E">主线 85：用户价值 35 · 完成度 30 · 创意 20</text>
+<rect x="60" y="96" width="1480" height="40" rx="10" fill="#16233D"/>
+<text x="80" y="122" font-size="14.3" font-weight="700" fill="#FFFFFF">主张：不是「会聊天的旅游助手」，而是「5 个 APP 并发下，能对测试集逐题验收的赛季参赛计划 Agent」—— APP 讲闭环故事，Dashboard 拿证据。</text>
+<rect x="60" y="150" width="1480" height="124" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="164" width="212" height="96" rx="14" fill="#E7F4EF" stroke="#BFDAD2" stroke-width="1.2"/>
+<text x="92" y="194" font-size="19" font-weight="700" fill="#0F5C52">① 需求侧</text>
+<text x="92" y="216.0" font-size="11.6" fill="#3F4B5B">5 个手机客户端（PWA）</text>
+<text x="92" y="233.5" font-size="11.6" fill="#3F4B5B">同一个 ICP · 各自赛季</text>
+<text x="92" y="251.0" font-size="11.6" fill="#3F4B5B">可扩到 N 个（实测上限）</text>
+<rect x="304" y="164" width="236" height="96" rx="11" fill="#FFFFFF" stroke="#BFD2F0" stroke-width="1.3"/>
+<text x="317" y="187" font-size="13.2" font-weight="700" fill="#1D4ED8">① 小周 · 9 场</text>
+<text x="526" y="187" font-size="9.8" font-weight="700" text-anchor="end" fill="#1D4ED8">赛历</text>
+<text x="317" y="209" font-size="11.2" fill="#374151">2 场同周末</text>
+<text x="317" y="227" font-size="11.2" fill="#374151">这周该做什么</text>
+<text x="317" y="245" font-size="11.2" fill="#374151">时间线 + 冲突</text>
+<rect x="550" y="164" width="236" height="96" rx="11" fill="#FFFFFF" stroke="#BFD2F0" stroke-width="1.3"/>
+<text x="563" y="187" font-size="13.2" font-weight="700" fill="#1D4ED8">② 阿玲 · 8 场</text>
+<text x="772" y="187" font-size="9.8" font-weight="700" text-anchor="end" fill="#1D4ED8">变更</text>
+<text x="563" y="209" font-size="11.2" fill="#374151">2 场公告更新</text>
+<text x="563" y="227" font-size="11.2" fill="#374151">变了什么？</text>
+<text x="563" y="245" font-size="11.2" fill="#374151">只报与我有关</text>
+<rect x="796" y="164" width="236" height="96" rx="11" fill="#FFFFFF" stroke="#BFDAD2" stroke-width="1.3"/>
+<text x="809" y="187" font-size="13.2" font-weight="700" fill="#0F766E">③ 老吴 · 想报 6 场</text>
+<text x="1018" y="187" font-size="9.8" font-weight="700" text-anchor="end" fill="#0F766E">资格</text>
+<text x="809" y="209" font-size="11.2" fill="#374151">证书 / 体检有效期</text>
+<text x="809" y="227" font-size="11.2" fill="#374151">够 / 不够 / 缺什么</text>
+<text x="809" y="245" font-size="11.2" fill="#374151">规则判定 · 不靠 LLM</text>
+<rect x="1042" y="164" width="236" height="96" rx="11" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.3"/>
+<text x="1055" y="187" font-size="13.2" font-weight="700" fill="#B45309">④ 小雅 · 刚中签</text>
+<text x="1264" y="187" font-size="9.8" font-weight="700" text-anchor="end" fill="#B45309">彩蛋</text>
+<text x="1055" y="209" font-size="11.2" fill="#374151">中签后 24h</text>
+<text x="1055" y="227" font-size="11.2" fill="#374151">高铁 / 航班 + 酒店</text>
+<text x="1055" y="245" font-size="11.2" fill="#374151">先坐哪班车 · 住哪</text>
+<rect x="1288" y="164" width="236" height="96" rx="11" fill="#FFFFFF" stroke="#F1C27D" stroke-width="1.3"/>
+<text x="1301" y="187" font-size="13.2" font-weight="700" fill="#B45309">⑤ 大鹏 · 赛前 1 周</text>
+<text x="1510" y="187" font-size="9.8" font-weight="700" text-anchor="end" fill="#B45309">装包</text>
+<text x="1301" y="209" font-size="11.2" fill="#374151">越野 · 强装 / 路书</text>
+<text x="1301" y="227" font-size="11.2" fill="#374151">变了什么？</text>
+<text x="1301" y="245" font-size="11.2" fill="#374151">装包清单 · 缺什么</text>
+<line x1="460" y1="274" x2="460" y2="297" stroke="#7A8494" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="476" y="295" font-size="12.3" fill="#4B5563">5 个手机客户端（PWA）同时发起：POST /api/chat（NDJSON）· { user_id, 需求原文, profile：档案 / 赛季 / 约束 } · 不传身份证 / 手机号</text>
+<rect x="60" y="300" width="1480" height="228" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="314" width="212" height="200" rx="14" fill="#F1ECFB" stroke="#CDC2F4" stroke-width="1.2"/>
+<text x="92" y="344" font-size="17.5" font-weight="700" fill="#5B21B6">② Harness Agent</text>
+<text x="92" y="366.0" font-size="11.6" fill="#3F4B5B">SG-Agent · 1 worker</text>
+<text x="92" y="383.5" font-size="11.6" fill="#3F4B5B">asyncio 并发</text>
+<text x="92" y="401.0" font-size="11.6" fill="#3F4B5B">skill：race-butler</text>
+<text x="92" y="418.5" font-size="11.6" fill="#3F4B5B">agent_loop · tools</text>
+<text x="92" y="436.0" font-size="11.6" fill="#3F4B5B">/tasklist：草稿→校验</text>
+<text x="92" y="453.5" font-size="11.6" fill="#3F4B5B">harness 经验：可选</text>
+<rect x="304.0" y="314" width="230.4" height="108" rx="11" fill="#FBF9FF" stroke="#CDC2F4" stroke-width="1.3"/>
+<text x="316.0" y="333" font-size="10.1" font-weight="700" fill="#5B21B6">LLM 抽取 · JSON Schema</text>
+<text x="316.0" y="357" font-size="15.2" font-weight="700" fill="#14213D">① 读懂需求</text>
+<text x="316.0" y="379" font-size="11.1" fill="#374151">ProfileBrief：档案 + 赛季</text>
+<text x="316.0" y="397" font-size="11.1" fill="#374151">日期 · 资格 · 证书 · 体检</text>
+<text x="316.0" y="414" font-size="10.5" fill="#6B7280">只读档案，不猜</text>
+<line x1="535.4" y1="368.0" x2="550.4" y2="368.0" stroke="#7A8494" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="552.4" y="314" width="230.4" height="108" rx="11" fill="#FBF9FF" stroke="#CDC2F4" stroke-width="1.3"/>
+<text x="564.4" y="333" font-size="10.1" font-weight="700" fill="#5B21B6">LLM + 规则校验</text>
+<text x="564.4" y="357" font-size="15.2" font-weight="700" fill="#14213D">② 生成任务单</text>
+<text x="564.4" y="379" font-size="11.1" fill="#374151">TaskPlan：4–6 步</text>
+<text x="564.4" y="397" font-size="11.1" fill="#374151">每步 = 目标 + 工具 + 验收</text>
+<text x="564.4" y="414" font-size="10.5" fill="#6B7280">草稿 → 校验 → 最多修 1 次</text>
+<line x1="783.8" y1="368.0" x2="798.8" y2="368.0" stroke="#7A8494" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="800.8" y="314" width="230.4" height="108" rx="11" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.3"/>
+<text x="812.8" y="333" font-size="10.1" font-weight="700" fill="#334155">tool_runtime</text>
+<text x="812.8" y="357" font-size="15.2" font-weight="700" fill="#14213D">③ 执行工具</text>
+<text x="812.8" y="379" font-size="11.1" fill="#374151">agent_loop：循环 ≤4 轮</text>
+<text x="812.8" y="397" font-size="11.1" fill="#374151">取候选 → 比较 → 追问</text>
+<text x="812.8" y="414" font-size="10.5" fill="#6B7280">只读工具 · 可并行调用</text>
+<line x1="1032.2" y1="368.0" x2="1047.2" y2="368.0" stroke="#7A8494" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1049.2" y="314" width="230.4" height="108" rx="11" fill="#FFF7ED" stroke="#F1C27D" stroke-width="1.3"/>
+<text x="1061.2" y="333" font-size="10.1" font-weight="700" fill="#B45309">确定性规则</text>
+<text x="1061.2" y="357" font-size="15.2" font-weight="700" fill="#14213D">④ 规则校验</text>
+<text x="1061.2" y="379" font-size="11.1" fill="#374151">日期 / 资格 / 冲突 / 提醒</text>
+<text x="1061.2" y="397" font-size="11.1" fill="#374151">硬约束全过才通过</text>
+<text x="1061.2" y="414" font-size="10.5" fill="#6B7280">资料不足 → 「不确定」</text>
+<line x1="1280.6000000000001" y1="368.0" x2="1295.6000000000001" y2="368.0" stroke="#7A8494" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1297.6" y="314" width="230.4" height="108" rx="11" fill="#EDF7F3" stroke="#BFDAD2" stroke-width="1.3"/>
+<text x="1309.6" y="333" font-size="10.1" font-weight="700" fill="#0F5C52">NDJSON 流式回包</text>
+<text x="1309.6" y="357" font-size="15.2" font-weight="700" fill="#14213D">⑤ 交付计划卡</text>
+<text x="1309.6" y="379" font-size="11.1" fill="#374151">今天要做的三件事</text>
+<text x="1309.6" y="397" font-size="11.1" fill="#374151">截止 + 证据 + 时间戳</text>
+<text x="1309.6" y="414" font-size="10.5" fill="#6B7280">每步可追溯到工具</text>
+<rect x="304" y="436" width="390" height="28" rx="8" fill="#E8EFFC" stroke="#BFD2F0" stroke-width="1.2"/>
+<text x="318" y="455" font-size="11.2" fill="#1E3A8A">LLM 负责：懂需求 · 拆任务 · 解释理由</text>
+<rect x="706" y="436" width="520" height="28" rx="8" fill="#FEF3C7" stroke="#F1C27D" stroke-width="1.2"/>
+<text x="720" y="455" font-size="11.2" fill="#92400E">代码负责：算日期 · 判资格 · 冲突 · 提醒 · 打分</text>
+<text x="322" y="489" font-size="11.2" fill="#4B5563">复用 sg-agten：agent_loop · tool_registry · skill_registry（race-butler-skill）· agent_runtime /tasklist（草稿 → 结构校验 → 最多自动修 1 次）· harness（可选）</text>
+<text x="322" y="508" font-size="11.2" fill="#4B5563">5 个 APP 用 5 个 user_id / sessionId 进同一个 SG-Agent（1 worker · asyncio）· 每用户上下文独立 · 串话即算失败</text>
+<rect x="60" y="554" width="1480" height="216" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="568" width="212" height="188" rx="14" fill="#E8EFFC" stroke="#BFD2F0" stroke-width="1.2"/>
+<text x="92" y="598" font-size="17.2" font-weight="700" fill="#1E40AF">③ 工具 × 本地数据</text>
+<text x="92" y="620.0" font-size="11.6" fill="#3F4B5B">只读 · 无外部 API</text>
+<text x="92" y="637.5" font-size="11.6" fill="#3F4B5B">全部本地 · 可复现</text>
+<text x="92" y="655.0" font-size="11.6" fill="#3F4B5B">模拟数据如实标注</text>
+<text x="92" y="672.5" font-size="11.6" fill="#3F4B5B">工具返回候选 + 依据</text>
+<rect x="304" y="568" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="316" y="590" font-size="11.5" font-weight="700" fill="#1E3A8A">event_search · event_detail</text>
+<text x="316" y="610" font-size="10.5" fill="#4B5563">赛事 + 12 字段 + 证据</text>
+<rect x="536" y="568" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="548" y="590" font-size="11.5" font-weight="700" fill="#1E3A8A">announcement_diff</text>
+<text x="548" y="610" font-size="10.5" fill="#4B5563">公告快照 diff → 变更</text>
+<rect x="768" y="568" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="780" y="590" font-size="11.5" font-weight="700" fill="#1E3A8A">route_options</text>
+<text x="780" y="610" font-size="10.5" fill="#4B5563">P1 彩蛋 · 高铁 / 航班 + 打车</text>
+<rect x="304" y="634" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="316" y="656" font-size="11.5" font-weight="700" fill="#1E3A8A">hotel_search</text>
+<text x="316" y="676" font-size="10.5" fill="#4B5563">P1 彩蛋 · 起点附近酒店 Top 3</text>
+<rect x="536" y="634" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="548" y="656" font-size="11.5" font-weight="700" fill="#1E3A8A">weather_lookup</text>
+<text x="548" y="676" font-size="10.5" fill="#4B5563">天气提示（非核心约束）</text>
+<rect x="768" y="634" width="222" height="58" rx="10" fill="#F8FAFC" stroke="#DDE1E8" stroke-width="1.2"/>
+<text x="780" y="656" font-size="11.5" font-weight="700" fill="#1E3A8A">rule_engine</text>
+<text x="780" y="676" font-size="10.5" fill="#4B5563">日期 / 资格 / 冲突 / 提醒</text>
+<rect x="304" y="698" width="686" height="48" rx="10" fill="#FFFFFF" stroke="#DDE1E8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="316" y="718" font-size="10.2" fill="#374151">本地数据包：events_2026（430 场）· announcements · profile/docs · rail / flights / taxi · hotels · weather · distances</text>
+<text x="316" y="736" font-size="10.4" fill="#6B7280">每条：source · as_of · simulated:true　·　只读挂载　·　数据先冻结，再跑测试</text>
+<rect x="1014" y="568" width="514" height="188" rx="12" fill="#FFFFFF" stroke="#BFDAD2" stroke-width="1.4"/>
+<text x="1030" y="596" font-size="14.3" font-weight="700" fill="#0F5C52">④ 模型层 · SGLang · 1× W7900D 48GB</text>
+<text x="1030" y="622.0" font-size="11.3" fill="#374151">Qwen4-35B 量化 · OpenAI 兼容 /v1</text>
+<text x="1030" y="642.5" font-size="11.3" fill="#374151">JSON Schema 解码（抽取 / 任务单必须过）</text>
+<text x="1030" y="663.0" font-size="11.3" fill="#374151">RadixAttention 前缀缓存 · continuous batching</text>
+<text x="1030" y="683.5" font-size="11.3" fill="#374151">max-running-requests 16 · 并发档 1 → 5 → 10</text>
+<text x="1030" y="704.0" font-size="11.3" fill="#374151">实测记录：TTFT · tokens/s · 队列 · GPU KV</text>
+<text x="1030" y="724.5" font-size="11.3" fill="#374151">方向二：固定 Qwen4-35B Q4 · 只拿实测数字</text>
+<rect x="60" y="796" width="1480" height="300" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="810" width="212" height="272" rx="14" fill="#F1ECFB" stroke="#CDC2F4" stroke-width="1.2"/>
+<text x="92" y="840" font-size="19" font-weight="700" fill="#5B21B6">⑤ 验收层</text>
+<text x="92" y="862.0" font-size="11.6" fill="#3F4B5B">先冻结测试集</text>
+<text x="92" y="879.5" font-size="11.6" fill="#3F4B5B">同一次 run 的日志</text>
+<text x="92" y="897.0" font-size="11.6" fill="#3F4B5B">答得对 + 跑得稳</text>
+<text x="92" y="914.5" font-size="11.6" fill="#3F4B5B">给评委的证据</text>
+<rect x="304" y="810" width="310" height="272" rx="12" fill="#FFFFFF" stroke="#CDC2F4" stroke-width="1.2"/>
+<text x="318" y="836" font-size="13.4" font-weight="700" fill="#3B2D63">测试集（跑之前冻结）</text>
+<text x="318" y="859" font-size="10.6" fill="#4B5563">cases/*.json + expected.json</text>
+<text x="318" y="875" font-size="10.6" fill="#4B5563">每个 case：输入 + 期望 + 允许变体</text>
+<text x="318" y="891" font-size="10.6" fill="#4B5563">5 个展示用例 = hold-out</text>
+<text x="318" y="907" font-size="10.6" fill="#4B5563">不拿它们调 prompt</text>
+<text x="318" y="923" font-size="10.6" fill="#4B5563">2 个负例：无解 / 数据缺失</text>
+<text x="318" y="964" font-size="12.2" font-weight="700" fill="#3B2D63">三道自动闸（judge.py）</text>
+<text x="318" y="987" font-size="10.8" fill="#374151">G1 期望：命中 golden</text>
+<text x="318" y="1005" font-size="10.8" fill="#374151">G2 约束：硬约束 100% 过</text>
+<text x="318" y="1023" font-size="10.8" fill="#374151">G3 证据：数值来自工具</text>
+<text x="318" y="1050" font-size="10.6" fill="#7C2D12">无数据 → 必须说无解，也算答对</text>
+<text x="318" y="1070" font-size="10.3" fill="#6B7280">不过 = 不计分；同一判定脚本重跑</text>
+<line x1="620" y1="940" x2="660" y2="940" stroke="#7A8494" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="622" y="928" font-size="10" fill="#333333"></text>
+<rect x="664" y="810" width="864" height="272" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="664" y="810" width="864" height="30" rx="12" fill="#111827"/>
+<text x="678" y="830" font-size="11.6" font-weight="700" fill="#E2E8F0">RUN demo-01 · Qwen4-35B · 并发 5 · 同一份 logs/run_*.jsonl</text>
+<text x="1514" y="830" font-size="9.8" text-anchor="end" fill="#64748B">示意版式 · 数字实测后回填</text>
+<text x="682" y="862" font-size="11.8" font-weight="700" fill="#86EFAC">Expected vs Actual</text>
+<text x="682" y="888" font-size="13.5" font-weight="700" fill="#34D399">① ✓　② ✓　③ ✓　④ ✓　⑤ ✓</text>
+<text x="682" y="910" font-size="11.0" fill="#E5E7EB">期望命中 5/5 · 硬约束 12/12</text>
+<text x="682" y="928" font-size="11.0" fill="#E5E7EB">负例 2/2 · 无解也答对</text>
+<text x="682" y="948" font-size="9.4" fill="#64748B">（占位：实测后回填）</text>
+<text x="980" y="862" font-size="11.8" font-weight="700" fill="#93C5FD">并发甘特（5 路同时开始）</text>
+<text x="978" y="883" font-size="9.4" fill="#94A3B8">①</text>
+<rect x="1000" y="874" width="26" height="9" rx="3" fill="#60A5FA"/>
+<rect x="1028" y="874" width="30" height="9" rx="3" fill="#FBBF24"/>
+<rect x="1060" y="874" width="34" height="9" rx="3" fill="#34D399"/>
+<text x="978" y="900" font-size="9.4" fill="#94A3B8">②</text>
+<rect x="1002" y="891" width="29" height="9" rx="3" fill="#60A5FA"/>
+<rect x="1033" y="891" width="39" height="9" rx="3" fill="#FBBF24"/>
+<rect x="1074" y="891" width="45" height="9" rx="3" fill="#34D399"/>
+<text x="978" y="917" font-size="9.4" fill="#94A3B8">③</text>
+<rect x="1004" y="908" width="32" height="9" rx="3" fill="#60A5FA"/>
+<rect x="1038" y="908" width="32" height="9" rx="3" fill="#FBBF24"/>
+<rect x="1072" y="908" width="38" height="9" rx="3" fill="#34D399"/>
+<text x="978" y="934" font-size="9.4" fill="#94A3B8">④</text>
+<rect x="1006" y="925" width="35" height="9" rx="3" fill="#60A5FA"/>
+<rect x="1043" y="925" width="41" height="9" rx="3" fill="#FBBF24"/>
+<rect x="1086" y="925" width="49" height="9" rx="3" fill="#34D399"/>
+<text x="978" y="951" font-size="9.4" fill="#94A3B8">⑤</text>
+<rect x="1008" y="942" width="38" height="9" rx="3" fill="#60A5FA"/>
+<rect x="1048" y="942" width="34" height="9" rx="3" fill="#FBBF24"/>
+<rect x="1084" y="942" width="42" height="9" rx="3" fill="#34D399"/>
+<text x="980" y="976" font-size="9.3" fill="#94A3B8">蓝=规划　黄=工具　绿=生成</text>
+<text x="1230" y="862" font-size="11.8" font-weight="700" fill="#FBBF24">性能（实测回填）</text>
+<text x="1230" y="888" font-size="10.8" fill="#E5E7EB">TTFT p50 / p95　— 待测</text>
+<text x="1230" y="906" font-size="10.8" fill="#E5E7EB">端到端 p95　— 待测</text>
+<text x="1230" y="924" font-size="10.8" fill="#E5E7EB">tokens / 工具调用　— 待测</text>
+<text x="1230" y="942" font-size="10.8" fill="#E5E7EB">429 / 超时　— 待测</text>
+<text x="1230" y="960" font-size="10.8" fill="#E5E7EB">GPU KV · 显存　— 待测</text>
+<line x1="680" y1="998" x2="1512" y2="998" stroke="#1E293B" stroke-width="1"/>
+<text x="682" y="1020" font-size="10.8" fill="#CBD5E1">并发档：1 → 5 → 10（可再扩，按实测）· 每档 ≥3 次 · 预热后跑 · 报 p50 / p95，不只放最快的一次</text>
+<rect x="678" y="1032" width="836" height="40" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+<text x="690" y="1049" font-size="9.8" fill="#94A3B8">LOG  request_id · user_id · session_id · step · tool · ms · tokens · verdict</text>
+<text x="690" y="1064" font-size="9.8" fill="#94A3B8">→ 点开任意一条 = 同一次 run 可复跑：python scripts/run_demo.py --n 5</text>
+<rect x="60" y="1122" width="1480" height="104" rx="18" fill="#FFFFFF" stroke="#E6E0D2" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="76" y="1136" width="212" height="76" rx="14" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="92" y="1164" font-size="18" font-weight="700" fill="#334155">⑥ 数据底座</text>
+<text x="92" y="1186" font-size="11.3" fill="#3F4B5B">赛事信息质检（离线）</text>
+<text x="92" y="1204" font-size="11.3" fill="#3F4B5B">430 场 · 12 字段 · 证据</text>
+<text x="320" y="1150" font-size="12.3" font-weight="700" fill="#5B21B6">先让「事实」可信，再让「规划」正确</text>
+<text x="320" y="1175" font-size="11.2" fill="#374151">目录 / 公告原文 → SGLang 抽 12 字段（JSON Schema）→ 实体对齐 → 冲突 / 时效 → events + evidence → ③ 的只读工具</text>
+<text x="320" y="1197" font-size="11.2" fill="#374151">evidence：来源 + 抓取时间　·　质检管事实，cases 管规划；两层的证据都进 Dashboard 的原始日志</text>
+<text x="60" y="1250" font-size="11.4" fill="#5C6470">断网自检：无外部 API · 权重 / 数据 / 前端资源全本地 · 模拟数据如实标注　｜　一键重跑：python scripts/run_demo.py --n 5</text>
+<text x="1540" y="1250" font-size="10.3" text-anchor="end" fill="#5C6470">27_SGLang黑客松 · docs/diagrams/competition-idea-architecture.svg · 2026-12-24 P0 改版</text>
+</svg>

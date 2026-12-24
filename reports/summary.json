@@ -1,0 +1,10 @@
+{
+  "n": 5,
+  "mode": "sglang",
+  "status": {
+    "ok": 5
+  },
+  "issue_codes": {},
+  "field_exact_match": "5/5",
+  "avg_latency_ms": 144.3
+}
