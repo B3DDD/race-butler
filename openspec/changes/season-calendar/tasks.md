@@ -15,7 +15,7 @@
 ## 3. 错误与边界
 
 - [x] 3.1 race-api 失败 → 503 + message；未知 race → 404；缺 X-Demo-User → 401；验证：三个错误路径 test
-- [ ] 3.2 缺失字段保持 null（不填写文本）；验证：fixture 缺 entry_close 的断言
+- [x] 3.2 缺失字段保持 null（不填写文本）；验证：fixture 缺 entry_close 的断言
 
 ## 4. 文档与集成
 

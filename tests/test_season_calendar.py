@@ -341,3 +341,26 @@ async def test_only_local_race_api(client, monkeypatch):
     monkeypatch.setenv("RACE_API_URL", "https://example.invalid")
     response = await client.get("/api/races", headers=ZHOU)
     assert response.status_code == 503
+
+
+async def test_missing_entry_close_is_null_everywhere(bff):
+    race_id = SEASON[0]
+    original = race_api.RACES[race_id]
+    assert "entry_close" not in original
+    detail = (await bff.get(f"/api/races/{race_id}", headers=ZHOU)).json()
+    search, = (await bff.get("/api/races?q=宁波", headers=ZHOU)).json()
+    (await add(bff, [race_id])).raise_for_status()
+    saved, = (await read_season(bff))["races"]
+    for card in (detail, search, saved):
+        assert card["entry_close"] is None
+        assert card["evidence"] == original["evidence"]
+
+
+async def test_undated_races_sort_last_without_conflicts(bff, monkeypatch):
+    for key in SEASON[:2]:
+        monkeypatch.delitem(race_api.RACES[key], "race_date")
+    (await add(bff, SEASON[:3])).raise_for_status()
+    season = await read_season(bff)
+    assert [card["race_date"] for card in season["races"]] == ["2027-03-13", None, None]
+    assert season["conflicts"] == []
+    assert (await bff.get("/api/races?month=2027-01", headers=ZHOU)).json() == []

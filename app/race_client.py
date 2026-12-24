@@ -16,9 +16,9 @@ class RaceAPIUnavailable(Exception):
 
 
 class Evidence(BaseModel):
-    model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
-    source: str = Field(min_length=1)
-    as_of: str = Field(min_length=1)
+    model_config = ConfigDict(extra="allow")
+    source: str = Field(pattern=r"\S")
+    as_of: str = Field(pattern=r"\S")
     simulated: StrictBool
 
 
