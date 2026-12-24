@@ -12,6 +12,7 @@ SUZHOU = "run-2027-suzhou"
 NINGBO = "run-2027-ningbo"
 ZHOU = {"X-Demo-User": "u01"}
 LING = {"X-Demo-User": "u02"}
+TODAY = "/api/timeline/today"
 
 
 @pytest.fixture
@@ -120,3 +121,33 @@ async def test_failed_import_leaves_no_tasks(bff):
         await add(bff, NINGBO, SUZHOU)
     assert await tasks(bff) == []
     assert (await bff.get("/api/season", headers=ZHOU)).json()["races"] == []
+
+
+async def test_default_window_and_one_day(bff, monkeypatch):
+    monkeypatch.setitem(race_api.RACES[SUZHOU], "draw_date", "2027-01-06")
+    (await add(bff, SUZHOU)).raise_for_status()
+    task, = await tasks(bff, TODAY, today="2027-01-03")
+    assert task["kind"] == "draw" and task["days_left"] == 3
+    assert await tasks(bff, TODAY, today="2027-01-03", window=1) == []
+
+
+async def test_window_includes_both_boundaries(bff):
+    (await add(bff, SUZHOU, NINGBO)).raise_for_status()
+    result = await tasks(bff, TODAY, today="2027-03-06")
+    assert [(task["kind"], task["days_left"]) for task in result] == [
+        ("week_before", 0), ("pickup", 6), ("race_day", 7)
+    ]
+    tomorrow = await tasks(bff, TODAY, today="2027-03-07", window=6)
+    assert [task["days_left"] for task in tomorrow] == [5, 6]
+    assert await tasks(bff, TODAY, today="2027-03-14", window=30) == []
+
+
+async def test_full_timeline_sort_and_filter(bff):
+    (await add(bff, SUZHOU, NINGBO)).raise_for_status()
+    result = await tasks(bff, today="2027-01-17")
+    assert len(result) == 9
+    assert result == sorted(result, key=lambda t: t["due_date"])
+    filtered = await tasks(bff, today="2027-01-17", race_id=NINGBO)
+    assert filtered == [task for task in result if task["race_id"] == NINGBO]
+    assert [task["days_left"] for task in filtered] == [-60, -7, 0]
+    assert await tasks(bff, race_id="not-in-season") == []

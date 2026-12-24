@@ -3,7 +3,7 @@
 import sqlite3
 from datetime import date, timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.dates import Today
 from app.db import database
@@ -47,16 +47,33 @@ def upsert_tasks(conn: sqlite3.Connection, tasks: list[dict]) -> None:
     )
 
 
-@router.get("/timeline")
-def timeline(user_id: UserId, today: Today):
+def _read_tasks(
+    user_id: str, today: date, *, race_id: str | None = None, window: int | None = None
+) -> dict:
+    query = """SELECT id, race_id, race_name, kind, title, due_date, status, completed_at
+               FROM plan_task WHERE user_id = ?"""
+    params = [user_id]
+    if race_id is not None:
+        query += " AND race_id = ?"
+        params.append(race_id)
+    if window is not None:
+        end = today + timedelta(days=min(window, (date.max - today).days))
+        query += " AND status = 'pending' AND due_date BETWEEN ? AND ?"
+        params.extend([today.isoformat(), end.isoformat()])
     with database() as conn:
-        rows = conn.execute(
-            """SELECT id, race_id, race_name, kind, title, due_date, status, completed_at
-               FROM plan_task WHERE user_id = ? ORDER BY due_date, id""",
-            (user_id,),
-        )
+        rows = conn.execute(query + " ORDER BY due_date, id", params)
         tasks = [
             {**row, "days_left": (date.fromisoformat(row["due_date"]) - today).days}
             for row in rows
         ]
     return {"tasks": tasks}
+
+
+@router.get("/timeline")
+def timeline(user_id: UserId, today: Today, race_id: str | None = None):
+    return _read_tasks(user_id, today, race_id=race_id)
+
+
+@router.get("/timeline/today")
+def today_tasks(user_id: UserId, today: Today, window: int = Query(7, ge=1, le=30)):
+    return _read_tasks(user_id, today, window=window)

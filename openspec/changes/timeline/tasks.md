@@ -8,7 +8,7 @@
 
 ## 2. 查询与完成
 
-- [ ] 2.1 实现 `GET /api/timeline` 与 `GET /api/timeline/today?window=`（1–30、默认 7）、`days_left` 计算；验证：window=1 隐藏 3 天后任务的测试
+- [x] 2.1 实现 `GET /api/timeline` 与 `GET /api/timeline/today?window=`（1–30、默认 7）、`days_left` 计算；验证：window=1 隐藏 3 天后任务的测试
 - [ ] 2.2 实现 complete / uncomplete；验证：状态与 completed_at 持久化的测试
 - [ ] 2.3 仅本人可改（越权 404）；验证：user-2 操作 user-1 task 的测试
 - [ ] 2.4 `?today=` 注入；验证：固定 today 的断言
