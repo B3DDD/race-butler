@@ -1,12 +1,13 @@
 """个人参赛档案与文档摘要。"""
 
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Path, Response
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, JsonValue, field_validator
 
+from app.dates import CalendarDate
 from app.db import database
 
 router = APIRouter(prefix="/api")
@@ -21,15 +22,6 @@ class ProfileInput(BaseModel):
     display_name: str = Field(min_length=1)
     home_city: str = Field(min_length=1)
     emergency_contact: str | None = None
-
-
-def parse_date(value: str) -> date:
-    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
-        raise ValueError("日期格式应为 YYYY-MM-DD")
-    return date.fromisoformat(value)
-
-
-CalendarDate = Annotated[date, BeforeValidator(parse_date)]
 
 
 class DocumentInput(BaseModel):

@@ -1,7 +1,9 @@
+from datetime import date, datetime, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db
+from app import dates, db
 from app.butler_api import app
 from app.seed import seed_demo
 
@@ -174,3 +176,22 @@ def test_contract_responses(client):
     assert len({resp.headers["X-Request-ID"] for resp in responses}) == len(responses)
     for response in responses:
         assert response.headers["content-type"] == "application/json; charset=utf-8"
+
+
+@pytest.mark.parametrize(("days", "expected"), [
+    (-1, "expired"), (0, "expiring_soon"), (1, "expiring_soon"), (7, "expiring_soon"),
+    (20, "expiring_soon"), (30, "expiring_soon"), (31, "valid"),
+])
+def test_expiry_status(days, expected):
+    assert dates.expiry_status(days) == expected
+
+
+def test_shanghai_midnight(monkeypatch):
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return datetime(2026, 12, 31, 16, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(dates, "datetime", Clock)
+    assert dates.resolve_today() == date(2027, 1, 1)
+    assert dates.resolve_today(date(2026, 1, 1)) == date(2026, 1, 1)
