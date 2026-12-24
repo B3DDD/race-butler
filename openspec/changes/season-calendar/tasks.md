@@ -21,7 +21,7 @@
 
 - [x] 4.1 更新 `docs/API-contract.md`（新增的 4 个接口）；验证：文档与实现的路径逐一对应
 - [x] 4.2 用 seed 的 5 个 demo 用户手动 curl 一遍：user-1 导入 9 场并看到冲突；验证：把响应记录到 `reports/smoke-season.txt`（或测试快照）
-- [ ] 4.3 `openspec validate season-calendar --strict` 通过；完成实现后 `openspec archive season-calendar --yes`
+- [x] 4.3 `openspec validate season-calendar --strict` 通过；完成实现后 `openspec archive season-calendar --yes`
 
 ## Workflow follow-up
 
