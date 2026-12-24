@@ -190,6 +190,14 @@ async def test_contract_responses(client):
         assert response.headers["content-type"] == "application/json; charset=utf-8"
 
 
+async def test_invalid_body_encoding(client):
+    response = await client.put(
+        "/api/profile", headers={**ZHOU, "Content-Type": "application/json"}, content=b"\xff"
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["fields"]["body"]
+
+
 @pytest.mark.parametrize(("days", "expected"), [
     (-1, "expired"), (0, "expiring_soon"), (1, "expiring_soon"), (7, "expiring_soon"),
     (20, "expiring_soon"), (30, "expiring_soon"), (31, "valid"),

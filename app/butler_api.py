@@ -49,6 +49,9 @@ async def request_context(request: Request, call_next):
 
 @app.exception_handler(HTTPException)
 async def http_error(request: Request, exc: HTTPException):
+    if exc.status_code == 400:
+        # 请求体无法解码时，FastAPI 会在字段校验之前终止。
+        return error_response(400, "validation_error", "请核对输入", {"body": "格式不正确"})
     code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
     response = error_response(exc.status_code, code, str(exc.detail))
     if exc.headers:
