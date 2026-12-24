@@ -1,0 +1,79 @@
+F02 赛季赛历 · 2026-12-24
+curl.exe → 127.0.0.1:8000 → 127.0.0.1:8101，独立 SQLite 库，合成种子 20261224
+每批按日期倒序提交。下列 POST 为响应原文，GET 保留赛事 ID、日期和完整冲突组。
+
+GET /api/races/run-2026-hangzhou · 200
+{"race_id": "run-2026-hangzhou", "name": "西湖马拉松", "race_date": "2026-11-08", "city": "杭州", "province": "浙江", "distance": "全马", "grade": "A1", "entry_open": "2026-09-09", "entry_close": "2026-10-09", "evidence": {"source": "sim://race/20261224/run-2026-hangzhou", "as_of": "2026-12-24T00:00:00+08:00", "simulated": true}, "id": "run-2026-hangzhou"}
+
+GET /api/races?month=2027-03 · 200
+["run-2027-suzhou", "run-2027-wuxi", "run-2027-nanjing"]
+
+u01 小周 · 9 场
+POST /api/season/races · 200
+{"added": ["run-2027-chengdu", "run-2027-qingdao", "run-2027-shanghai", "run-2027-hangzhou", "run-2027-nanjing", "run-2027-wuxi", "run-2027-suzhou", "run-2027-xiamen", "run-2027-ningbo"], "existing": [], "conflicts": [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]}
+GET /api/season · 200
+  2027-01-17  run-2027-ningbo
+  2027-02-21  run-2027-xiamen
+  2027-03-13  run-2027-suzhou
+  2027-03-14  run-2027-wuxi
+  2027-03-20  run-2027-nanjing
+  2027-04-18  run-2027-hangzhou
+  2027-05-09  run-2027-shanghai
+  2027-06-06  run-2027-qingdao
+  2027-09-12  run-2027-chengdu
+conflicts = [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]
+
+u02 阿玲 · 8 场
+POST /api/season/races · 200
+{"added": ["run-2027-chengdu", "run-2027-qingdao", "run-2027-shanghai", "run-2027-hangzhou", "run-2027-nanjing", "run-2027-wuxi", "run-2027-suzhou", "run-2027-xiamen"], "existing": [], "conflicts": [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]}
+GET /api/season · 200
+  2027-02-21  run-2027-xiamen
+  2027-03-13  run-2027-suzhou
+  2027-03-14  run-2027-wuxi
+  2027-03-20  run-2027-nanjing
+  2027-04-18  run-2027-hangzhou
+  2027-05-09  run-2027-shanghai
+  2027-06-06  run-2027-qingdao
+  2027-09-12  run-2027-chengdu
+conflicts = [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]
+
+u03 老吴 · 6 场
+POST /api/season/races · 200
+{"added": ["run-2027-chengdu", "run-2027-qingdao", "run-2027-shanghai", "run-2027-hangzhou", "run-2027-nanjing", "run-2027-wuxi"], "existing": [], "conflicts": []}
+GET /api/season · 200
+  2027-03-14  run-2027-wuxi
+  2027-03-20  run-2027-nanjing
+  2027-04-18  run-2027-hangzhou
+  2027-05-09  run-2027-shanghai
+  2027-06-06  run-2027-qingdao
+  2027-09-12  run-2027-chengdu
+conflicts = []
+
+u04 小雅 · 1 场
+POST /api/season/races · 200
+{"added": ["run-2027-hangzhou"], "existing": [], "conflicts": []}
+GET /api/season · 200
+  2027-04-18  run-2027-hangzhou
+conflicts = []
+
+u05 大鹏 · 1 场
+POST /api/season/races · 200
+{"added": ["run-2027-ningbo"], "existing": [], "conflicts": []}
+GET /api/season · 200
+  2027-01-17  run-2027-ningbo
+conflicts = []
+
+u01 重复导入 · 200
+{"added": [], "existing": ["run-2027-ningbo", "run-2027-xiamen", "run-2027-suzhou", "run-2027-wuxi", "run-2027-nanjing", "run-2027-hangzhou", "run-2027-shanghai", "run-2027-qingdao", "run-2027-chengdu"], "conflicts": [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]}
+
+u01 导入 run-2026-hangzhou、not-a-race · 400，前后赛历相同
+{"error": {"code": "validation_error", "message": "本批包含未知赛事，未导入", "fields": {}, "missing": ["not-a-race"]}}
+
+GET /api/races/not-a-race · 404
+{"error": {"code": "not_found", "message": "赛事不存在", "fields": {}, "missing": []}}
+
+GET /api/season · 401
+{"error": {"code": "unauthorized", "message": "请提供有效的演示身份", "fields": {}, "missing": []}}
+
+停止 race-api 后 GET /api/season · 503
+{"error": {"code": "race_api_unavailable", "message": "本地 race-api 不可用，请检查赛事服务", "fields": {}, "missing": []}}

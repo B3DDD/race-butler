@@ -10,7 +10,7 @@
 
 - `data/events_runChina_2026.csv`：430 场 2026 年赛事（2026-12-18 从中国马拉松官网平台公开接口抓取）。
 - `data/raw/runchina_competitions.json`：3058 条（2017–2026）原始快照；`*.partial.json` 为抓取临时文件。
-- `data/cases.jsonl`、`data/cases_bad.jsonl`、`reports/*`：**旧「海关单」选题**的合成输入与 smoke 输出，只为历史记录，**不是本次作品的数据**。
+- `data/cases.jsonl`、`data/cases_bad.jsonl`、`reports/` 内初始导入的报告均为旧「海关单」选题的历史记录。F02 联调记录另见下文。
 - `docs/P-1-跑赛管家/**`：2026-12-23 的 P-1 战略产物（复制自 `32_跑赛管家`；brief、场景、竞品、功能与架构建议、价值 35 回答）；
 - 其他 docs：`参赛方案-v3-提交包与缺口.md`、`参赛思路-5APP-Harness-Agent.md`、`云端架构-50人赛事助手.md`、`调优-PLAYBOOK.md`、`AMD-W7900D-调优手册.md`、`five-layers-scoring` 等（设计与学习资料）。
 
@@ -35,11 +35,15 @@
 - `docs/P1-SDD-plan.md`、`docs/API-contract.md`、`docs/参赛方案-v3-提交包与缺口.md`、`docs/方向二-推理优化-计划.md`；
 - `docs/P-1-跑赛管家/**`（copy）、`docs/参赛方案-v3` 等。
 - `.agents/skills/openspec-*`（OpenSpec 生成）。
+- F01 `profile` 已在赛前实现，包含 `app/` 下的 FastAPI 入口、SQLite 表、档案和文档接口、日期规则、删除与审计、合成种子、`scripts/seed_demo.py` 和 `tests/test_profile.py`。不计入赛期新增。
+- F02 `season-calendar` 的 `app/race_client.py`、`app/season.py`、赛季关系表、`mocks/race_api.py`、`mocks/seed/`、`scripts/gen_mock_seed.py`、配套测试及 `reports/smoke-season.txt` 已在赛前完成。10 场赛事均为合成样本。
 
 ## 2. 赛期新增（1/11–1/15；待填）
 
 | 日期 | commit | 新增了什么 | 验证 |
 |---|---|---|---|
+| 2026-12-24（赛前，排除） | `fb52384..984bdab` | F01 档案及测试已纳入基线范围 | `pytest -q` 50 通过，`openspec validate profile --strict` 通过 |
+| 2026-12-24（赛前，排除） | `b3b0101..78f8200` | F02 赛历、赛事服务、测试与归档 | `pytest -q` 101 通过，`openspec validate season-calendar --strict` 通过 |
 | 1/11 (D1) | `contest-base` | 基线 tag；此时读到的赛前内容 = 上文 | tag |
 |  |  |  |  |
 

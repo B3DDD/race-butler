@@ -11,7 +11,7 @@
 |---|---|
 | P-1 战略 | 完成：`docs/P-1-跑赛管家/`（ICP、场景、竞品、功能架构、价值 35 回答） |
 | P0 定义 | **已签**：`PROPOSAL.md`（用户 2026-12-24 批准「按 P-1 的 P0 把 5 题改回来」） |
-| P1 SDD | **OpenSpec 2.3.0 已初始化**；7 个 P0 change 的 4 件产物均通过 `openspec validate --strict`；**代码尚未实现** |
+| P1 SDD | F01 个人参赛档案、F02 赛事卡与赛历已实现并归档，另 5 个变更待实现。进度见 [P1 计划](docs/P1-SDD-plan.md) |
 | 方向二 | **已决定要做**：`docs/方向二-推理优化-计划.md`（固定 Qwen4-35B Q4 + Dockerfile） |
 | 旧「赛事信息质检」 | 保留为历史资料；`app/review.py` 是旧 schema，**不是本作品** |
 
@@ -24,12 +24,12 @@
 5. [`docs/API-contract.md`](docs/API-contract.md) — 对外接口契约（**改了要问人**）
 6. [`PREEXISTING.md`](PREEXISTING.md) — 赛前已有 vs 赛期新增（赛规要求披露）
 
-## 7 个 P0 change（OpenSpec，待实现）
+## 7 个 P0 change（OpenSpec）
 
 | # | change（`openspec/changes/`） | P-1 | 用来回答的演示题 |
 |---|---|---|---|
-| 1 | `profile` — 个人参赛档案 | F01 | ③ 资格核查 |
-| 2 | `season-calendar` — 赛事卡 & 我的赛季赛历 | F02 | ① 赛历 |
+| 1 | [`profile` — 个人参赛档案（已归档）](openspec/specs/race-profile/spec.md) | F01 | ③ 资格核查 |
+| 2 | [`season-calendar` — 赛事卡与我的赛季赛历（已归档）](openspec/specs/season-calendar/spec.md) | F02 | ① 赛历 |
 | 3 | `timeline` — 我的参赛时间线 | F03 | ① 时间线 |
 | 4 | `deadline-reminder` — 截止日提醒 / `.ics` | F04 | ① 今天 / ④ 中签 24h |
 | 5 | `eligibility-check` — 资格与材料核查（规则，不靠 LLM） | F05 | ③ 资格核查 |
@@ -37,10 +37,9 @@
 | 7 | `packing-list` — 装包 / 强装清单 | F07 | ⑤ 装包 |
 
 ```bash
-cd 27_SGLang黑客松
 openspec list
-openspec status --change profile
-openspec instructions apply --change profile
+openspec status --change timeline
+openspec instructions apply --change timeline
 ```
 
 **一次只做一个 change**：按 `docs/P1-SDD-plan.md` 的顺序 → `pytest` → `openspec validate <name> --strict` → `openspec archive <name> --yes`。
@@ -80,22 +79,40 @@ openspec instructions apply --change profile
 │   ├── 参赛方案-v3-提交包与缺口.md
 │   ├── 方向二-推理优化-计划.md
 │   └── diagrams/             ← five-layers / cloud / competition-idea
-├── openspec/                 ← OpenSpec（7 changes + specs；main spec 还是空）
+├── openspec/                 ← 5 个待实现变更、F01 与 F02 的归档和主规格
 ├── .agents/skills/openspec-*  ← OpenSpec 生成的 skills（codex + dsh）
-├── app/                      ← 目前只有旧 review.py；新代码从这里开始
+├── app/                      ← 档案与赛历 BFF、SQLite、种子及旧 review.py
+├── mocks/                    ← 只读 race-api 和 10 场合成赛事
 ├── data/                     ← 430 场快照、旧 QA 数据（勿当新数据）
 ├── scripts/ bench/ deploy/   ← 旧脚本/旧部署（旧选题；将重写）
 ├── reports/                  ← 旧 smoke 输出
 └── 学习路径.md
 ```
 
-## 快速核对
+## 本地运行档案与赛历
+
+使用 Python 3.10+，在开发环境提前准备 `requirements-dev.txt` 中的依赖。仓库根目录下运行以下命令。种子只补齐演示档案，保留已修改或主动删除的内容。
 
 ```bash
-cd 27_SGLang黑客松
+python -m app.seed
+python -m uvicorn mocks.race_api:app --host 127.0.0.1 --port 8101
+# 在另一个终端启动 BFF
+python -m uvicorn app.butler_api:app --host 127.0.0.1 --port 8000
+```
+
+另开终端核对。仅使用合成数据，`X-Demo-User` 仅用于本机演示。见[档案示例](openspec/changes/archive/2026-12-24-profile/design.md)、[赛历示例](openspec/changes/archive/2026-12-24-season-calendar/design.md)和[五用户实测](reports/smoke-season.txt)。若更换赛事服务端口，启动 BFF 前将 `RACE_API_URL` 设为对应的本机地址。
+
+```bash
+curl -sS http://127.0.0.1:8000/healthz
+curl -sS -H 'X-Demo-User: u03' 'http://127.0.0.1:8000/api/profile?today=2027-01-11'
+curl -sS -H 'X-Demo-User: u01' 'http://127.0.0.1:8000/api/races?month=2027-03'
+curl -sS -H 'X-Demo-User: u01' -H 'Content-Type: application/json' \
+  -d '{"race_ids":["run-2027-suzhou","run-2027-wuxi","run-2027-nanjing"]}' \
+  http://127.0.0.1:8000/api/season/races
+curl -sS -H 'X-Demo-User: u01' http://127.0.0.1:8000/api/season
+pytest -q
 openspec list
-openspec validate profile --strict   # 其余 6 个同样
-# git 历史即赛期新增的记录（1/11 会打 contest-base tag）
+openspec validate --all --strict
 ```
 
 参考：[完整赛事规则](https://zero-to-sglang.datawhale.cc/ch/hackathon/rules.html) · [算力使用须知](https://zero-to-sglang.datawhale.cc/ch/hackathon/compute.html)
