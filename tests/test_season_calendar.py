@@ -243,3 +243,31 @@ async def test_season_reads_latest_evidence(bff, monkeypatch):
     monkeypatch.setitem(race_api.RACES, race_id, updated)
     card, = (await read_season(bff))["races"]
     assert card["name"] == updated["name"] and card["evidence"] == new_evidence
+
+
+async def test_weekend_conflict_across_imports(bff):
+    # 周日先导入，后加入周六和下一周的周六。
+    assert (await add(bff, [SEASON[3]])).json()["conflicts"] == []
+    response = await add(bff, [SEASON[4], SEASON[2]])
+    expected = [{"week": "2027-W10", "race_ids": ["run-2027-suzhou", "run-2027-wuxi"]}]
+    assert response.json()["conflicts"] == expected
+    assert (await read_season(bff))["conflicts"] == expected
+    assert (await add(bff, [SEASON[3]])).json()["conflicts"] == expected
+
+
+async def test_next_saturday_is_not_a_conflict(bff):
+    result = await add(bff, ["run-2027-wuxi", "run-2027-nanjing"])
+    assert result.json()["conflicts"] == []
+    assert (await read_season(bff))["conflicts"] == []
+
+
+async def test_iso_week_year_and_date_changes(bff, monkeypatch):
+    # 1 月 3 日仍属于上个 ISO 年，1 月 4 日（周一）开启新一周。
+    for race_id, day in zip(SEASON, ["2026-12-31", "2027-01-03", "2027-01-04"]):
+        monkeypatch.setitem(race_api.RACES[race_id], "race_date", day)
+    result = await add(bff, SEASON[:3])
+    assert result.json()["conflicts"] == [{"week": "2026-W53", "race_ids": SEASON[:2]}]
+    monkeypatch.setitem(race_api.RACES[SEASON[1]], "race_date", "2027-01-05")
+    assert (await read_season(bff))["conflicts"] == [
+        {"week": "2027-W01", "race_ids": [SEASON[2], SEASON[1]]}
+    ]
