@@ -4,7 +4,7 @@
 
 - [x] 1.1 新建 `app/butler_api.py`（FastAPI 应用 + SQLite 连接 helper + `init_db()`）；验证：`python -c "from app.butler_api import app"` 成功，`GET /healthz` 返回 200
 - [x] 1.2 实现 `profile` / `document` / `audit_log` 三张表与 `data/butler.db` 初始化；验证：`sqlite3 data/butler.db ".tables"` 含三张表
-- [ ] 1.3 seed 5 个 demo 用户（id 取自 `docs/P0-proposal.md` 的 5 个场景）并可重复执行；验证：连续跑两次 seed 不重复插入
+- [x] 1.3 seed 5 个 demo 用户（id 取自 `docs/P0-proposal.md` 的 5 个场景）并可重复执行；验证：连续跑两次 seed 不重复插入
 
 ## 2. 档案与文档 API
 
