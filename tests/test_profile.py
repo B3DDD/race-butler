@@ -132,7 +132,7 @@ def test_document_validation(runner, body, field):
 
 @pytest.mark.parametrize(("method", "path"), [
     ("GET", "/api/profile"), ("PUT", "/api/profile"),
-    ("GET", "/api/profile/export"),
+    ("GET", "/api/profile/export"), ("DELETE", "/api/profile"),
     ("GET", "/api/documents"), ("POST", "/api/documents"),
     ("GET", "/api/documents/1"), ("DELETE", "/api/documents/1"),
 ])
@@ -241,3 +241,26 @@ def test_export_profile(runner):
     assert snapshot == live
     doc, = snapshot["documents"]
     assert doc["user_id"] == "u01" and doc["days_left"] == -1
+
+
+def test_delete_profile(client):
+    seed_demo()
+    other = client.get("/api/profile", headers=LING).json()
+    old = client.get("/api/documents", headers=ZHOU).json()
+    assert old
+    response = client.delete("/api/profile", headers=ZHOU)
+    assert response.status_code == 204 and not response.content
+    db.init_db()
+    assert client.get("/api/profile", headers=ZHOU).status_code == 404
+    assert client.get("/api/profile/export", headers=ZHOU).status_code == 404
+    assert client.get("/api/documents", headers=ZHOU).json() == []
+    assert client.post("/api/documents", headers=ZHOU, json=MEDICAL).status_code == 404
+    assert client.delete("/api/profile", headers=ZHOU).status_code == 404
+    assert client.get("/api/profile", headers=LING).json() == other
+    with db.database() as conn:
+        assert not conn.execute("SELECT 1 FROM document WHERE user_id = 'u01'").fetchone()
+    # 同名重建也不能找回已删除的条目。
+    client.put("/api/profile", headers=ZHOU, json=PROFILE).raise_for_status()
+    assert client.get("/api/documents", headers=ZHOU).json() == []
+    for doc in old:
+        assert client.get(f"/api/documents/{doc['id']}", headers=ZHOU).status_code == 404

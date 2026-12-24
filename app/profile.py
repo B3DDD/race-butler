@@ -91,6 +91,14 @@ def export_profile(user_id: UserId, today: Today):
         return {**snapshot, "exported_at": datetime.now(timezone.utc).isoformat()}
 
 
+@router.delete("/profile", status_code=204)
+def delete_profile(user_id: UserId):
+    with database(write=True) as conn:
+        if not conn.execute("DELETE FROM profile WHERE user_id = ?", (user_id,)).rowcount:
+            raise HTTPException(404, "档案不存在")
+    return Response(status_code=204)
+
+
 @router.put("/profile")
 def put_profile(user_id: UserId, body: ProfileInput, today: Today):
     with database(write=True) as conn:
