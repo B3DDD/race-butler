@@ -11,7 +11,7 @@
 |---|---|
 | P-1 战略 | 完成：`docs/P-1-跑赛管家/`（ICP、场景、竞品、功能架构、价值 35 回答） |
 | P0 定义 | **已签**：`PROPOSAL.md`（用户 2026-12-24 批准「按 P-1 的 P0 把 5 题改回来」） |
-| P1 SDD | F01 个人参赛档案、F02 赛事卡与赛历已实现并归档，另 5 个变更待实现。进度见 [P1 计划](docs/P1-SDD-plan.md) |
+| P1 SDD | F01 个人参赛档案、F02 赛事卡与赛历、F03 参赛时间线已实现并归档，另 4 个变更待实现。进度见 [P1 计划](docs/P1-SDD-plan.md) |
 | 方向二 | **已决定要做**：`docs/方向二-推理优化-计划.md`（固定 Qwen4-35B Q4 + Dockerfile） |
 | 旧「赛事信息质检」 | 保留为历史资料；`app/review.py` 是旧 schema，**不是本作品** |
 
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | 1 | [`profile` — 个人参赛档案（已归档）](openspec/specs/race-profile/spec.md) | F01 | ③ 资格核查 |
 | 2 | [`season-calendar` — 赛事卡与我的赛季赛历（已归档）](openspec/specs/season-calendar/spec.md) | F02 | ① 赛历 |
-| 3 | `timeline` — 我的参赛时间线 | F03 | ① 时间线 |
+| 3 | [`timeline` — 我的参赛时间线（已归档）](openspec/specs/race-timeline/spec.md) | F03 | ① 时间线 |
 | 4 | `deadline-reminder` — 截止日提醒 / `.ics` | F04 | ① 今天 / ④ 中签 24h |
 | 5 | `eligibility-check` — 资格与材料核查（规则，不靠 LLM） | F05 | ③ 资格核查 |
 | 6 | `change-watch` — 公告 / 路书 / 强装 变更追踪 | F06 | ② 公告变更 |
@@ -38,8 +38,8 @@
 
 ```bash
 openspec list
-openspec status --change timeline
-openspec instructions apply --change timeline
+openspec status --change deadline-reminder
+openspec instructions apply --change deadline-reminder
 ```
 
 **一次只做一个 change**：按 `docs/P1-SDD-plan.md` 的顺序 → `pytest` → `openspec validate <name> --strict` → `openspec archive <name> --yes`。
@@ -79,7 +79,7 @@ openspec instructions apply --change timeline
 │   ├── 参赛方案-v3-提交包与缺口.md
 │   ├── 方向二-推理优化-计划.md
 │   └── diagrams/             ← five-layers / cloud / competition-idea
-├── openspec/                 ← 5 个待实现变更、F01 与 F02 的归档和主规格
+├── openspec/                 ← 4 个待实现变更、F01–F03 的归档和主规格
 ├── .agents/skills/openspec-*  ← OpenSpec 生成的 skills（codex + dsh）
 ├── app/                      ← 档案与赛历 BFF、SQLite、种子及旧 review.py
 ├── mocks/                    ← 只读 race-api 和 10 场合成赛事
@@ -89,7 +89,7 @@ openspec instructions apply --change timeline
 └── 学习路径.md
 ```
 
-## 本地运行档案与赛历
+## 本地运行档案、赛历与时间线
 
 使用 Python 3.10+，在开发环境提前准备 `requirements-dev.txt` 中的依赖。仓库根目录下运行以下命令。种子只补齐演示档案，保留已修改或主动删除的内容。
 
@@ -110,10 +110,13 @@ curl -sS -H 'X-Demo-User: u01' -H 'Content-Type: application/json' \
   -d '{"race_ids":["run-2027-suzhou","run-2027-wuxi","run-2027-nanjing"]}' \
   http://127.0.0.1:8000/api/season/races
 curl -sS -H 'X-Demo-User: u01' http://127.0.0.1:8000/api/season
+curl -sS -H 'X-Demo-User: u01' 'http://127.0.0.1:8000/api/timeline/today?today=2027-03-06&window=7'
 pytest -q
 openspec list
 openspec validate --all --strict
 ```
+
+已有赛季可以重复导入相同的 ID 补齐任务，已完成的进度会保留。详见[时间线接口](openspec/changes/archive/2026-12-24-timeline/design.md)与[五用户联调记录](reports/smoke-timeline.txt)。
 
 参考：[完整赛事规则](https://zero-to-sglang.datawhale.cc/ch/hackathon/rules.html) · [算力使用须知](https://zero-to-sglang.datawhale.cc/ch/hackathon/compute.html)
 

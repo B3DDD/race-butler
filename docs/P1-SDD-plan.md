@@ -1,6 +1,6 @@
 # P1 SDD 计划 · 跑赛管家（P0 切片）
 
-> 2026-12-24 ｜ OpenSpec 2.3.0 · spec-driven schema · 7 个 change 中 2 个已归档，5 个待实现
+> 2026-12-24 ｜ OpenSpec 2.3.0 · spec-driven schema · 7 个 change 中 3 个已归档，4 个待实现
 > 入口：`PROPOSAL.md`（P0，已签）→ 本文件 → 对应 change 的 `design.md` / `tasks.md`
 > 读 `docs/参赛方案-v3-提交包与缺口.md` 了解赛规、mock API、Dashboard、SGLang 部署。
 
@@ -10,8 +10,8 @@
 |---|---|
 | P-1 | 完成（`docs/P-1-跑赛管家/`） |
 | P0 | 已签（`PROPOSAL.md`） |
-| P1 SDD | [profile 的 16 项任务](../openspec/changes/archive/2026-12-24-profile/tasks.md)和 [season-calendar 的 11 项任务](../openspec/changes/archive/2026-12-24-season-calendar/tasks.md)已完成 |
-| 实现 | 赛前已完成 [F01 档案](../openspec/specs/race-profile/spec.md)和 [F02 赛历](../openspec/specs/season-calendar/spec.md)。下一项为 `timeline` |
+| P1 SDD | [profile 16 项](../openspec/changes/archive/2026-12-24-profile/tasks.md)、[season-calendar 11 项](../openspec/changes/archive/2026-12-24-season-calendar/tasks.md)、[timeline 12 项](../openspec/changes/archive/2026-12-24-timeline/tasks.md)已完成 |
+| 实现 | 赛前已完成 [F01 档案](../openspec/specs/race-profile/spec.md)、[F02 赛历](../openspec/specs/season-calendar/spec.md)、[F03 时间线](../openspec/specs/race-timeline/spec.md)。下一项为 `deadline-reminder` |
 
 ## 1. 7 个 P0 change（推荐执行顺序）
 
@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | 1 | [x] `profile` 已归档 · `645769d` | `race-profile` | F01 | ③ 资格核查 |
 | 2 | [x] `season-calendar` 已归档 · `78f8200` | `season-calendar` | F02 | ① 赛历 |
-| 3 | `timeline` | `race-timeline` | F03 | ① 时间线 |
+| 3 | [x] `timeline` 已归档 · `a01c586` | `race-timeline` | F03 | ① 时间线 |
 | 4 | `deadline-reminder` | `deadline-reminder` | F04 | ① 今天 / ④ 中签 24h |
 | 5 | `eligibility-check` | `eligibility-check` | F05 | ③ 资格核查 |
 | 6 | `change-watch` | `change-watch` | F06 | ② 公告变更 / ⑤ 装包 |
@@ -44,11 +44,21 @@
 
 工程底座已包含 BFF、SQLite、五份合成档案和文档、本地 `race-api` 列表与详情。F02 的五用户验收通过 API 导入各自赛季，其余模拟服务和完整五题演示仍待实施。
 
+### F03 验收记录 · 2026-12-24
+
+| 阶段 | commit SHA | 结果 |
+|---|---|---|
+| 实现 | `f1b9e46ae8bc6be63e61a53003e8d4f28ac3d606` | 赛季导入生成六类任务、按日期查询、今日待办、完成与撤销。[接口示例](../openspec/changes/archive/2026-12-24-timeline/design.md) |
+| 联调 | `31fd8a7effef736162ce52e115a82fca80334982` | [五用户 curl 记录](../reports/smoke-timeline.txt)。小周 9 场生成 37 项任务，重启后进度保留 |
+| 验收 | `55a878cbdbd0685012331c2f902d34fb0fd372ca` | `pytest -q tests/test_timeline.py` 34 项通过，`pytest -q` 135 项通过 |
+| 严格校验 | `8057773f56304657813fc8de3b564ebf60514a95` | 归档前 `openspec validate timeline --strict` 通过 |
+| 归档 | `a01c5868084c27bf29ffed46fabe284132336827` | 合并 5 条要求、8 个场景，`openspec validate --all --strict` 7 项通过 |
+
 ## 2. 怎么执行一个 change（一次只做一个）
 
 ```bash
 # 在仓库根目录执行
-change=timeline
+change=deadline-reminder
 openspec list
 openspec status --change "$change"
 openspec instructions apply --change "$change"

@@ -38,12 +38,15 @@
 - F01 `profile` 已在赛前实现，包含 `app/` 下的 FastAPI 入口、SQLite 表、档案和文档接口、日期规则、删除与审计、合成种子、`scripts/seed_demo.py` 和 `tests/test_profile.py`。不计入赛期新增。
 - F02 `season-calendar` 的 `app/race_client.py`、`app/season.py`、赛季关系表、`mocks/race_api.py`、`mocks/seed/`、`scripts/gen_mock_seed.py`、配套测试及 `reports/smoke-season.txt` 已在赛前完成。10 场赛事均为合成样本。
 
+- F03 `timeline` 的 `app/timeline.py`、任务存储与赛季导入联动、合成抽签和领物日期、`tests/test_timeline.py`、`reports/smoke-timeline.txt` 均已在赛前完成。
+
 ## 2. 赛期新增（1/11–1/15；待填）
 
 | 日期 | commit | 新增了什么 | 验证 |
 |---|---|---|---|
 | 2026-12-24（赛前，排除） | `fb52384..984bdab` | F01 档案及测试已纳入基线范围 | `pytest -q` 50 通过，`openspec validate profile --strict` 通过 |
 | 2026-12-24（赛前，排除） | `b3b0101..78f8200` | F02 赛历、赛事服务、测试与归档 | `pytest -q` 101 通过，`openspec validate season-calendar --strict` 通过 |
+| 2026-12-24（赛前，排除） | `edf8406..a01c586` | F03 时间线、测试与归档 | `pytest -q` 135 通过，`openspec validate timeline --strict` 通过 |
 | 1/11 (D1) | `contest-base` | 基线 tag；此时读到的赛前内容 = 上文 | tag |
 |  |  |  |  |
 
