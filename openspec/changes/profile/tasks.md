@@ -23,7 +23,7 @@
 - [x] 4.1 实现 `GET /api/profile/export`；验证：响应含 profile、documents、exported_at 三个键
 - [x] 4.2 实现 `DELETE /api/profile` 级联清 documents；验证：删除后 GET 404，documents 为空
 - [x] 4.3 每次写/删写 `audit_log`；验证：删除 document 后 SQL 可查到 action="document.delete"
-- [ ] 4.4 更新 `docs/API-contract.md` 中与档案相关的接口与示例；验证：文档里的每个 endpoint 都有对应测试
+- [x] 4.4 更新 `docs/API-contract.md` 中与档案相关的接口与示例；验证：文档里的每个 endpoint 都有对应测试
 
 ## 5. 集成验证
 
@@ -33,5 +33,6 @@
 
 ## Workflow follow-up
 
+- 4.4 的接口示例与测试对照见本变更 `design.md`「v1 示例与契约核对」。已核对冻结契约，无需修改字段或文件。
 - 完成后：`openspec archive profile --yes`，把 `race-profile` 合并进 main spec。
 - 更新 `docs/P1-SDD-plan.md` 的勾选状态。
