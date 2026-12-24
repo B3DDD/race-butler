@@ -3,7 +3,7 @@
 ## 1. 任务生成器
 
 - [x] 1.1 建 `plan_task` 表与 `UNIQUE(user_id, race_id, kind)`；验证：重复 upsert 后行数不增
-- [ ] 1.2 实现 `generate_tasks(user_id, race)`：6 个 kind 的有数据才生成；验证：含/缺 draw_date 的两个 fixture 测试
+- [x] 1.2 实现 `generate_tasks(user_id, race)`：6 个 kind 的有数据才生成；验证：含/缺 draw_date 的两个 fixture 测试
 - [ ] 1.3 在 `POST /api/season/races` 成功后调用生成器；验证：导入一场后 GET /api/timeline 非空
 
 ## 2. 查询与完成

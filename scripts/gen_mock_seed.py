@@ -35,6 +35,9 @@ def generate(directory: Path = SEED_DIR) -> None:
         }
         if slug != "ningbo":
             card["entry_close"] = (race_date - timedelta(days=30)).isoformat()
+        if slug == "suzhou":
+            # 只有这一场的合成快照包含抽签和领物日期，其他场次保留缺失状态。
+            card.update(draw_date="2027-02-18", pickup_start="2027-03-12")
         cards.append(card)
     data = (json.dumps(cards, ensure_ascii=False, indent=2) + "\n").encode()
     (directory / "races.json").write_bytes(data)

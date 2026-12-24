@@ -40,7 +40,9 @@
     "distance": "半马",
     "grade": null,
     "entry_open": "2027-01-12",
-    "entry_close": "2027-02-11"
+    "entry_close": "2027-02-11",
+    "draw_date": "2027-02-18",
+    "pickup_start": "2027-03-12"
   },
   {
     "race_id": "run-2027-wuxi",

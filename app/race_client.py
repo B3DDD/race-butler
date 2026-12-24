@@ -4,7 +4,7 @@ import os
 from urllib.parse import quote
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError, field_validator
 
 from app.dates import CalendarDate
 
@@ -34,7 +34,16 @@ class RaceCard(BaseModel):
     grade: str | None = None
     entry_open: CalendarDate | None = None
     entry_close: CalendarDate | None = None
+    draw_date: CalendarDate | None = None
+    pickup_start: CalendarDate | None = None
     evidence: Evidence
+
+    @field_validator("entry_open", "entry_close", "draw_date", "pickup_start", "race_date", mode="before")
+    @classmethod
+    def missing_date(cls, value):
+        if isinstance(value, str) and value.strip().upper() in {"", "TBD"}:
+            return None
+        return value
 
 
 async def race_http():
