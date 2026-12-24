@@ -205,3 +205,41 @@ async def test_database_failure_rolls_back_batch(bff):
     with pytest.raises(sqlite3.IntegrityError):
         await add(bff, SEASON)
     assert stored_rows() == []
+
+
+async def read_season(client, headers=ZHOU):
+    response = await client.get("/api/season", headers=headers)
+    response.raise_for_status()
+    return response.json()
+
+
+async def test_season_sorted_and_isolated(bff):
+    (await add(bff, SEASON[::-1])).raise_for_status()
+    db.init_db()
+    assert await read_season(bff, LING) == {"races": [], "conflicts": []}
+    (await add(bff, SEASON[:1], LING)).raise_for_status()
+    races = (await read_season(bff))["races"]
+    assert [card["race_id"] for card in races] == SEASON
+    assert (await read_season(bff, LING))["races"] == races[:1]
+    for card in races:
+        assert card["evidence"] == race_api.RACES[card["race_id"]]["evidence"]
+
+
+async def test_cannot_supply_another_owner(bff):
+    response = await bff.post("/api/season/races", headers=LING,
+                              json={"race_ids": SEASON, "user_id": "u01"})
+    assert response.status_code == 400
+    assert not stored_rows()
+    (await add(bff, SEASON[:1])).raise_for_status()
+    assert (await bff.get("/api/season?user_id=u01", headers=LING)).json()["races"] == []
+
+
+async def test_season_reads_latest_evidence(bff, monkeypatch):
+    race_id = SEASON[0]
+    (await add(bff, [race_id])).raise_for_status()
+    source = race_api.RACES[race_id]
+    new_evidence = dict(source["evidence"], as_of="2027-01-02", version=2)
+    updated = dict(source, name="演示赛事改名", evidence=new_evidence)
+    monkeypatch.setitem(race_api.RACES, race_id, updated)
+    card, = (await read_season(bff))["races"]
+    assert card["name"] == updated["name"] and card["evidence"] == new_evidence

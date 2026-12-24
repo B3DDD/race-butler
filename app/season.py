@@ -2,7 +2,6 @@
 
 import asyncio
 from collections import defaultdict
-from datetime import date
 from typing import Annotated
 
 import httpx
@@ -66,7 +65,7 @@ def _ordered_cards(ids: set[str], catalog: dict[str, RaceCard]) -> list[RaceCard
         raise RaceAPIUnavailable
     return sorted(
         (catalog[race_id] for race_id in ids),
-        key=lambda card: (card.race_date is None, card.race_date or date.max, card.race_id),
+        key=lambda card: (card.race_date is None, card.race_date, card.race_id),
     )
 
 
@@ -102,3 +101,16 @@ async def import_races(body: SeasonImport, user_id: UserId, http: RaceHTTP):
     if missing:
         return error_response(400, "validation_error", "本批包含未知赛事，未导入", missing=missing)
     return await asyncio.to_thread(_add_races, user_id, ids, catalog)
+
+
+def _read_season(user_id: str, catalog: dict[str, RaceCard]) -> dict:
+    with database() as conn:
+        ids = _season_ids(conn, user_id)
+    cards = _ordered_cards(ids, catalog)
+    return {"races": cards, "conflicts": week_conflicts(cards)}
+
+
+@router.get("/season")
+async def get_season(user_id: UserId, http: RaceHTTP):
+    catalog = await fetch_catalog(http)
+    return await asyncio.to_thread(_read_season, user_id, catalog)
