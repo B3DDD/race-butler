@@ -239,3 +239,11 @@ async def test_no_model_or_network_for_timeline(bff, monkeypatch):
     response = await bff.post(f"/api/tasks/{task['id']}/complete", headers=ZHOU)
     assert response.status_code == 200
     assert (await tasks(bff))[-1]["status"] == "done"
+
+
+@pytest.mark.parametrize("invalid", ["0", "31", "abc", "-1", "1.5", ""])
+async def test_window_validation(client, invalid):
+    result = await client.get(TODAY, headers=ZHOU, params={"window": invalid})
+    assert result.status_code == 400
+    error = result.json()["error"]
+    assert error["code"] == "validation_error" and "window" in error["fields"]
