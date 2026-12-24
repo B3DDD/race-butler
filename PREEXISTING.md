@@ -35,11 +35,13 @@
 - `docs/P1-SDD-plan.md`、`docs/API-contract.md`、`docs/参赛方案-v3-提交包与缺口.md`、`docs/方向二-推理优化-计划.md`；
 - `docs/P-1-跑赛管家/**`（copy）、`docs/参赛方案-v3` 等。
 - `.agents/skills/openspec-*`（OpenSpec 生成）。
+- F01 `profile` 已在赛前实现，包含 `app/` 下的 FastAPI 入口、SQLite 表、档案和文档接口、日期规则、删除与审计、合成种子、`scripts/seed_demo.py` 和 `tests/test_profile.py`。不计入赛期新增。
 
 ## 2. 赛期新增（1/11–1/15；待填）
 
 | 日期 | commit | 新增了什么 | 验证 |
 |---|---|---|---|
+| 2026-12-24（赛前，排除） | `fb52384..984bdab` | F01 档案及测试已纳入基线范围 | `pytest -q` 50 通过，`openspec validate profile --strict` 通过 |
 | 1/11 (D1) | `contest-base` | 基线 tag；此时读到的赛前内容 = 上文 | tag |
 |  |  |  |  |
 

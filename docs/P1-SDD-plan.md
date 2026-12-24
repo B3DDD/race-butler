@@ -1,6 +1,6 @@
 # P1 SDD 计划 · 跑赛管家（P0 切片）
 
-> 2026-12-24 ｜ OpenSpec 2.3.0 · spec-driven schema · `openspec/changes/` 有 7 个 change
+> 2026-12-24 ｜ OpenSpec 2.3.0 · spec-driven schema · 7 个 change 中 1 个已归档，6 个待实现
 > 入口：`PROPOSAL.md`（P0，已签）→ 本文件 → 对应 change 的 `design.md` / `tasks.md`
 > 读 `docs/参赛方案-v3-提交包与缺口.md` 了解赛规、mock API、Dashboard、SGLang 部署。
 
@@ -10,14 +10,14 @@
 |---|---|
 | P-1 | 完成（`docs/P-1-跑赛管家/`） |
 | P0 | 已签（`PROPOSAL.md`） |
-| P1 SDD | 7 个 change 的 proposal / specs / design / tasks **均通过 `openspec validate --strict`**；**尚未实现** |
-| 实现 | 还没有新的应用代码；旧的 `app/review.py` 是旧「赛事信息质检」legacy，**不要拿它当本次作品** |
+| P1 SDD | [profile 的 16 项任务](../openspec/changes/archive/2026-12-24-profile/tasks.md)已完成，已同步 [race-profile 主规格](../openspec/specs/race-profile/spec.md) |
+| 实现 | F01 已在赛前完成。后续变更复用 `app/butler_api.py`、`app/db.py` 和 `app/dates.py`。下一项为 `season-calendar` |
 
 ## 1. 7 个 P0 change（推荐执行顺序）
 
 | 顺序 | change | capability | P-1 | 主要用在哪道演示题 |
 |---|---|---|---|---|
-| 1 | `profile` | `race-profile` | F01 | ③ 资格核查 |
+| 1 | [x] `profile` 已归档 · `645769d` | `race-profile` | F01 | ③ 资格核查 |
 | 2 | `season-calendar` | `season-calendar` | F02 | ① 赛历 |
 | 3 | `timeline` | `race-timeline` | F03 | ① 时间线 |
 | 4 | `deadline-reminder` | `deadline-reminder` | F04 | ① 今天 / ④ 中签 24h |
@@ -25,19 +25,28 @@
 | 6 | `change-watch` | `change-watch` | F06 | ② 公告变更 / ⑤ 装包 |
 | 7 | `packing-list` | `packing-list` | F07 | ⑤ 装包 |
 
-**建议先做 `profile`**：它会建起 `app/butler_api.py` + SQLite 骨架；后面的 change 都复用它。
+### F01 验收记录 · 2026-12-24
+
+| 阶段 | commit SHA | 结果 |
+|---|---|---|
+| 实现 | `73136c2bc846fb946026b4bb72e32eee4aace2b1` | 档案与文档、有效期、用户隔离、导出、删除和审计。[接口示例与测试对照](../openspec/changes/archive/2026-12-24-profile/design.md) |
+| 验收 | `984bdab0b5fd422cb04db45d835d459a24b250d6` | `pytest -q tests/test_profile.py` 和 `pytest -q` 各 50 项通过，归档前 `openspec validate profile --strict` 通过 |
+| 归档 | `645769d790c361f0899a3ec9cd76e296cb10699d` | `openspec archive profile --yes` 合并 6 条要求、11 个场景，`openspec validate --specs --strict` 通过 |
+
+本次仅实现 F01 所需的 BFF、SQLite、5 位用户的合成档案和文档种子及相应测试。§3 的其他工程项与后续 6 个变更仍待实施。
 
 ## 2. 怎么执行一个 change（一次只做一个）
 
 ```bash
-cd 27_SGLang黑客松
-openspec list                              # 7 个 changes
-openspec status --change profile           # 看 4 个 artifact 的状态
-openspec instructions apply --change profile   # 读实现指令
-# 按 openspec/changes/profile/tasks.md 一项一项做；做完在 tasks.md 打勾
-pytest -q tests/test_profile.py
-openspec validate profile --strict
-openspec archive profile --yes             # 合并进 main spec
+# 在仓库根目录执行
+change=season-calendar
+openspec list
+openspec status --change "$change"
+openspec instructions apply --change "$change"
+# 按 openspec/changes/$change/tasks.md 逐项实现、验证和勾选
+pytest -q
+openspec validate "$change" --strict
+openspec archive "$change" --yes
 ```
 
 - **一次只 apply 一个 change**；不要同时改多个。完成一个 → archive → 下一个。
