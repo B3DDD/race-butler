@@ -40,6 +40,40 @@ CREATE TABLE season_race (
 | POST | `/api/season/races` | `{added, existing, conflicts}` |
 | GET | `/api/season` | `{races, conflicts}` |
 
+### v1 接口核对
+
+`docs/API-contract.md` 第 2 节已列出上述四个接口。沿用冻结字段，调用示例和验收用例记录在这里。
+
+| 请求 | 行为 | `tests/test_season_calendar.py` |
+|---|---|---|
+| GET /api/races | `q` 匹配赛事名、城市或 ID 的子串，可叠加月份和省份，过滤后最多 50 场 | `test_search`、`test_search_limit_after_filtering` |
+| GET /api/races/{id} | 返回完整卡片，卡片的 `evidence` 适用于来自同一快照的所有字段 | `test_race_detail`、`test_missing_entry_close_is_null_everywhere` |
+| POST /api/season/races | `added`、`existing` 是按输入顺序去重的 ID 数组。整批通过才写入，返回完整赛季的冲突 | `test_import_nine_and_retry`、`test_missing_rejects_whole_batch`、`test_concurrent_import` |
+| GET /api/season | 按日期升序，同日按 ID 排序。缺日期排末尾且不参与分组，`week` 使用 ISO 周年和周号 | `test_season_sorted_and_isolated`、`test_weekend_conflict_across_imports`、`test_iso_week_year_and_date_changes` |
+
+本地 `race-api` 的 `GET /races` 返回完整合成快照。BFF 每次读一次快照，导入校验和冲突计算共用它，不受搜索上限影响。缺少旧赛季已引用的赛事或没有可核验的来源时返回 503，避免把不完整赛历当成完整结果。
+
+用已准备好 `requirements.txt` 依赖的环境，在仓库根目录初始化并启动本地服务。种子已入库，只有重建合成快照时才需运行 `python scripts/gen_mock_seed.py`。
+
+```bash
+python -m app.seed
+python -m uvicorn mocks.race_api:app --host 127.0.0.1 --port 8101
+# 在另一个终端中启动 BFF
+python -m uvicorn app.butler_api:app --host 127.0.0.1 --port 8000
+```
+
+```bash
+base=http://127.0.0.1:8000/api
+user='X-Demo-User: u01'
+curl -sS -H "$user" "$base/races?month=2027-03"
+curl -sS -H "$user" "$base/races/run-2026-hangzhou"
+curl -sS -H "$user" -H 'Content-Type: application/json' "$base/season/races" \
+  -d '{"race_ids":["run-2027-suzhou","run-2027-wuxi","run-2027-nanjing"]}'
+curl -sS -H "$user" "$base/season"
+```
+
+空赛季中导入这三场后，3 月 13 日苏州与 14 日无锡同属 `2027-W10`，20 日南京属于下一周。
+
 ## Risks / Trade-offs
 
 - [race-api 不可用] → 返回 503 与明确 message，不返回空列表冒充。
