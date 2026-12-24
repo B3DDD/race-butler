@@ -1,9 +1,11 @@
+import socket
 import sqlite3
-from datetime import datetime
+import sys
+from datetime import datetime, timezone
 
 import pytest
 
-from app import db
+from app import dates, db
 from app.race_client import RaceCard
 from app.timeline import generate_tasks, upsert_tasks
 from mocks import race_api
@@ -201,3 +203,39 @@ async def test_identity_required(client, method, path):
     response = await client.request(method, path)
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "unauthorized"
+
+
+async def test_shanghai_today_and_override(bff, monkeypatch):
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return datetime(2027, 1, 16, 16, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(dates, "datetime", Clock)
+    (await add(bff, NINGBO)).raise_for_status()
+    current, = await tasks(bff, TODAY)
+    assert current["days_left"] == 0
+    previous, = await tasks(bff, TODAY, today="2027-01-16")
+    assert previous == {**current, "days_left": 1}
+    assert (await tasks(bff, today="2027-01-18"))[-1]["days_left"] == -1
+    assert (await tasks(bff))[-1] == current
+
+
+@pytest.mark.parametrize("invalid", ["2027-02-29", "20270106", "2027-01-06T00:00:00Z"])
+async def test_today_rejects_invalid_input(client, invalid):
+    result = await client.get(TODAY, headers=ZHOU, params={"today": invalid})
+    assert result.status_code == 400
+    assert "today" in result.json()["error"]["fields"]
+
+
+async def test_no_model_or_network_for_timeline(bff, monkeypatch):
+    def no_network(*args):
+        pytest.fail("任务生成和进度管理不应请求外部服务")
+
+    monkeypatch.setitem(sys.modules, "sglang", None)
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    (await add(bff, NINGBO)).raise_for_status()  # race-api 由进程内 ASGI 提供
+    task, = await tasks(bff, TODAY, today="2027-01-17")
+    response = await bff.post(f"/api/tasks/{task['id']}/complete", headers=ZHOU)
+    assert response.status_code == 200
+    assert (await tasks(bff))[-1]["status"] == "done"
