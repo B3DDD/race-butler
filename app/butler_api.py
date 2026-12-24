@@ -9,7 +9,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.db import init_db
-from app.profile import router
+from app.profile import router as profile_router
+from app.race_client import RaceAPIUnavailable
+from app.season import router as season_router
 from app.seed import DEMO_USERS
 
 
@@ -21,7 +23,8 @@ async def lifespan(app: FastAPI):
 
 # 默认交互文档需要 CDN，离线版不加载。
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
-app.include_router(router)
+app.include_router(profile_router)
+app.include_router(season_router)
 
 
 def error_response(status: int, code: str, message: str, fields: dict | None = None):
@@ -45,6 +48,11 @@ async def request_context(request: Request, call_next):
     if protected:
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.exception_handler(RaceAPIUnavailable)
+async def race_api_error(request: Request, exc: RaceAPIUnavailable):
+    return error_response(503, "race_api_unavailable", "本地 race-api 不可用，请检查赛事服务")
 
 
 @app.exception_handler(HTTPException)

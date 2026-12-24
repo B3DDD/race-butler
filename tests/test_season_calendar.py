@@ -6,11 +6,14 @@ import httpx
 import pytest
 
 from app import db
+from app.butler_api import app
 from app.race_client import fetch_catalog, fetch_race, race_http
 from mocks import race_api
 from scripts.gen_mock_seed import generate
 
 pytestmark = pytest.mark.anyio
+ZHOU = {"X-Demo-User": "u01"}
+LING = {"X-Demo-User": "u02"}
 
 
 def test_season_schema(db_path):
@@ -81,3 +84,50 @@ async def test_mock_snapshot(upstream):
     for race_id, card in catalog.items():
         assert card.evidence.simulated is True
         assert await fetch_race(upstream, race_id) == card
+
+
+@pytest.fixture
+async def bff(client, upstream, monkeypatch):
+    monkeypatch.setitem(app.dependency_overrides, race_http, lambda: upstream)
+    return client
+
+
+async def test_race_detail(bff):
+    race_id = "run-2026-hangzhou"
+    result = await bff.get(f"/api/races/{race_id}", headers=ZHOU)
+    assert result.status_code == 200
+    card = result.json()
+    assert card["race_id"] == race_id and card["city"] == "杭州"
+    assert card["evidence"] == race_api.RACES[race_id]["evidence"]
+    assert {"source", "as_of", "simulated"} <= card["evidence"].keys()
+    assert card["evidence"]["simulated"] is True
+
+
+@pytest.mark.parametrize(("params", "ids"), [
+    ({"q": "杭州"}, ["run-2026-hangzhou", "run-2027-hangzhou"]),
+    ({"month": "2027-03", "province": "江苏", "q": "半程"}, ["run-2027-suzhou", "run-2027-nanjing"]),
+    ({"q": "WUXI", "month": ""}, ["run-2027-wuxi"]),
+    ({"month": "2027-03", "province": "浙江"}, []),
+])
+async def test_search(bff, params, ids):
+    response = await bff.get("/api/races", params=params, headers=ZHOU)
+    assert response.status_code == 200
+    assert [card["race_id"] for card in response.json()] == ids
+    for card in response.json():
+        assert card["evidence"] == race_api.RACES[card["race_id"]]["evidence"]
+
+
+async def test_search_limit_after_filtering(bff, monkeypatch):
+    source = race_api.RACES["run-2026-hangzhou"]
+    many = {str(i): dict(source, id=str(i), race_id=str(i), name=f"模拟赛事{i}") for i in range(60)}
+    monkeypatch.setattr(race_api, "RACES", many)
+    assert len((await bff.get("/api/races", headers=ZHOU)).json()) == 50
+    last, = (await bff.get("/api/races?q=赛事59", headers=ZHOU)).json()
+    assert last["race_id"] == "59"
+
+
+@pytest.mark.parametrize("month", ["2027-13", "2027-00", "27-03", "2027-3"])
+async def test_invalid_month(bff, month):
+    result = await bff.get("/api/races", params={"month": month}, headers=ZHOU)
+    assert result.status_code == 400
+    assert "month" in result.json()["error"]["fields"]
