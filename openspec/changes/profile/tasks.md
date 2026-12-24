@@ -9,7 +9,7 @@
 ## 2. 档案与文档 API
 
 - [x] 2.1 实现 `GET/PUT /api/profile` + 字段校验（display_name、home_city 必填）；验证：tests 中最小档案 200、缺字段 400 且 `error.fields` 指名
-- [ ] 2.2 实现 `GET/POST/DELETE /api/documents` 与 type 枚举校验、可选 `detail` JSON（distance / finish_date）；验证：medical 创建 201，非法 type 400，带 detail 的证书能读回
+- [x] 2.2 实现 `GET/POST/DELETE /api/documents` 与 type 枚举校验、可选 `detail` JSON（distance / finish_date）；验证：medical 创建 201，非法 type 400，带 detail 的证书能读回
 - [ ] 2.3 实现身份约束：缺 `X-Demo-User` → 401；访问他人的 document → 404；验证：两个用户交叉读写的测试通过
 - [ ] 2.4 统一错误体 `{"error":{"code","message","fields"}}`；验证：400/401/404 的响应结构测试
 

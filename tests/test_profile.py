@@ -8,6 +8,7 @@ from app.seed import seed_demo
 ZHOU = {"X-Demo-User": "u01"}
 LING = {"X-Demo-User": "u02"}
 PROFILE = {"display_name": "小周", "home_city": "上海"}
+MEDICAL = {"type": "medical", "issued_at": "2026-12-01", "valid_until": "2027-06-01"}
 
 
 @pytest.fixture
@@ -78,3 +79,48 @@ def test_profile_required_fields(client, field, value):
     assert response.status_code == 400
     assert field in response.json()["error"]["fields"]
     assert client.get("/api/profile", headers=ZHOU).status_code == 404
+
+
+@pytest.fixture
+def runner(client):
+    assert client.put("/api/profile", headers=ZHOU, json=PROFILE).status_code == 200
+    return client
+
+
+@pytest.mark.parametrize("body", [
+    MEDICAL,
+    {"type": "insurance", "valid_until": "2028-02-29"},
+    {"type": "certificate", "title": "全马成绩", "valid_until": "2028-08-01",
+     "detail": {"distance": "full", "finish_date": "2026-08-01", "notes": ["演示", 1]}},
+])
+def test_document_round_trip(runner, body):
+    response = runner.post("/api/documents", headers=ZHOU, json=body)
+    assert response.status_code == 201
+    doc = response.json()
+    assert {k: doc[k] for k in body} == body
+    assert doc["simulated"] is True
+    assert doc["issued_at"] == body.get("issued_at")
+    assert "detail_json" not in doc
+    assert runner.get("/api/documents", headers=ZHOU).json() == [doc]
+    assert runner.get("/api/profile", headers=ZHOU).json()["documents"] == [doc]
+    deleted = runner.delete(f"/api/documents/{doc['id']}", headers=ZHOU)
+    assert deleted.status_code == 204 and not deleted.content
+    assert runner.get("/api/documents", headers=ZHOU).json() == []
+
+
+@pytest.mark.parametrize(("body", "field"), [
+    (dict(MEDICAL, type="passport"), "type"),
+    ({"type": "medical"}, "valid_until"),
+    (dict(MEDICAL, valid_until="2027-02-29"), "valid_until"),
+    (dict(MEDICAL, valid_until="2026-11-30"), "valid_until"),
+    (dict(MEDICAL, issued_at="2026-12-01T00:00:00Z"), "issued_at"),
+    (dict(MEDICAL, issued_at="20261201"), "issued_at"),
+    (dict(MEDICAL, issued_at=0), "issued_at"),
+    (dict(MEDICAL, detail=["原件"]), "detail"),
+    (dict(MEDICAL, attachment="原件"), "attachment"),
+])
+def test_document_validation(runner, body, field):
+    response = runner.post("/api/documents", headers=ZHOU, json=body)
+    assert response.status_code == 400
+    assert field in response.json()["error"]["fields"]
+    assert runner.get("/api/documents", headers=ZHOU).json() == []
